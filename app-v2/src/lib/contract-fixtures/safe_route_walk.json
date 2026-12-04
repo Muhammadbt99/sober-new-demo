@@ -1,0 +1,2455 @@
+{
+  "coverage": "context",
+  "destination": {
+    "lat": 21.4225,
+    "lon": 39.8262
+  },
+  "detour_synthesis": {
+    "attempted": true,
+    "best_detour_expected_crashes": 0.068955,
+    "candidate_count": 3,
+    "fastest_expected_crashes": 0.068823,
+    "highest_risk_cell": "8853a92113fffff",
+    "highest_risk_percentile": 90.2,
+    "improved": false,
+    "reason": "fewer_than_two_distinct_routes",
+    "scored_count": 3
+  },
+  "diagnostics": [
+    "Synthesized 3 detour candidate(s) because the provider returned fewer than two distinct routes"
+  ],
+  "local_time": {
+    "day_of_week": 5,
+    "hour": 23,
+    "is_weekend": true
+  },
+  "model_version": "context-2",
+  "notes": [],
+  "origin": {
+    "lat": 21.41,
+    "lon": 39.89
+  },
+  "provider_routes": 1,
+  "provider_source": "captured-fake-haram",
+  "recommendation": {
+    "basis": "relative_risk_estimate",
+    "close_call": false,
+    "close_call_route": null,
+    "detour_improved": false,
+    "risk_reduction": 0.0,
+    "risk_reduction_percent": 0.0,
+    "text": "No sketched detour around the riskiest stretch reduced crash exposure; the fastest route remains the lowest-exposure option"
+  },
+  "recommended_route": 0,
+  "route_id": "21.41_39.89_21.422_39.826_23_5",
+  "routes": [
+    {
+      "average_percentile": 90.2,
+      "average_risk": 54.1,
+      "bars": "fallback",
+      "coverage": "context",
+      "covered_length_m": 6797.1,
+      "data_quality": {
+        "bars": "fallback",
+        "coverage_ratio": 1.0,
+        "model": "live",
+        "rain": 0,
+        "temperature": 24.8,
+        "weather": "live",
+        "wind_speed": 13.9
+      },
+      "distance_km": 7.04,
+      "duration_min": 18.0,
+      "expected_crashes_per_10km": 0.097777,
+      "expected_crashes_total": 0.068823,
+      "exposure_compared": true,
+      "geometry": [
+        [
+          21.4099,
+          39.8899
+        ],
+        [
+          21.4216,
+          39.8463
+        ],
+        [
+          21.42219,
+          39.83913
+        ],
+        [
+          21.42083,
+          39.83067
+        ],
+        [
+          21.4205,
+          39.82831
+        ],
+        [
+          21.42035,
+          39.82685
+        ],
+        [
+          21.42087,
+          39.82652
+        ],
+        [
+          21.42162,
+          39.82597
+        ],
+        [
+          21.42217,
+          39.82607
+        ],
+        [
+          21.42232,
+          39.82649
+        ],
+        [
+          21.42249,
+          39.82624
+        ]
+      ],
+      "help": {
+        "available": false,
+        "reason": "Hospital data covers New York and the UAE only."
+      },
+      "highest_risk_segment": {
+        "action": "Drive with extreme caution. Avoid high-risk areas.",
+        "bucket": "extreme",
+        "cell": "8853a92113fffff",
+        "coverage": "context",
+        "end": [
+          21.411145,
+          39.885262
+        ],
+        "expected_crashes": 0.00505973,
+        "expected_rate": 0.008692448315527726,
+        "expected_rate_per_km2_hour": 0.011794366778192301,
+        "from_km": 0.0,
+        "length_m": 499.7,
+        "midpoint": [
+          21.410522,
+          39.887581
+        ],
+        "model_points": 54.1,
+        "nightlife_points": 0,
+        "percentile": 90.2,
+        "reasons": [
+          "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+          "23:00 Saturday: late night, when fatigue and impairment peak",
+          "Live weather: dry, 25 \u00b0C (open-meteo)"
+        ],
+        "risk_level": "HIGH",
+        "risk_score": 54.1,
+        "start": [
+          21.4099,
+          39.8899
+        ],
+        "to_km": 0.5
+      },
+      "is_balanced": true,
+      "is_fastest": true,
+      "is_safest": true,
+      "max_percentile": 90.2,
+      "max_waypoint_risk": 54.1,
+      "model_version": "2026.11.03-1",
+      "provider": "captured-fake-haram",
+      "provider_distance_km": 8.2,
+      "rank": 1,
+      "risk_level": "HIGH",
+      "route_type": "safest",
+      "segments": [
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92113fffff",
+          "coverage": "context",
+          "end": [
+            21.411145,
+            39.885262
+          ],
+          "expected_crashes": 0.00505973,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 0.0,
+          "length_m": 499.7,
+          "midpoint": [
+            21.410522,
+            39.887581
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.4099,
+            39.8899
+          ],
+          "to_km": 0.5
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92117fffff",
+          "coverage": "context",
+          "end": [
+            21.411891,
+            39.882479
+          ],
+          "expected_crashes": 0.00303582,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 0.5,
+          "length_m": 299.8,
+          "midpoint": [
+            21.411518,
+            39.88387
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.411145,
+            39.885262
+          ],
+          "to_km": 0.8
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92111fffff",
+          "coverage": "context",
+          "end": [
+            21.412887,
+            39.878768
+          ],
+          "expected_crashes": 0.00404774,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 0.8,
+          "length_m": 399.8,
+          "midpoint": [
+            21.412514,
+            39.88016
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.411891,
+            39.882479
+          ],
+          "to_km": 1.2
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92115fffff",
+          "coverage": "context",
+          "end": [
+            21.414879,
+            39.871347
+          ],
+          "expected_crashes": 0.00809539,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 1.2,
+          "length_m": 799.5,
+          "midpoint": [
+            21.414007,
+            39.874594
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.412887,
+            39.878768
+          ],
+          "to_km": 2.0
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92103fffff",
+          "coverage": "context",
+          "end": [
+            21.417368,
+            39.86207
+          ],
+          "expected_crashes": 0.0101191,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 2.0,
+          "length_m": 999.4,
+          "midpoint": [
+            21.416248,
+            39.866245
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.414879,
+            39.871347
+          ],
+          "to_km": 3.0
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92101fffff",
+          "coverage": "context",
+          "end": [
+            21.419609,
+            39.853721
+          ],
+          "expected_crashes": 0.00910705,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 3.0,
+          "length_m": 899.4,
+          "midpoint": [
+            21.418488,
+            39.857896
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.417368,
+            39.86207
+          ],
+          "to_km": 3.9
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a9210dfffff",
+          "coverage": "context",
+          "end": [
+            21.4216,
+            39.8463
+          ],
+          "expected_crashes": 0.00809505,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 3.9,
+          "length_m": 799.5,
+          "midpoint": [
+            21.420729,
+            39.849547
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.419609,
+            39.853721
+          ],
+          "to_km": 4.7
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92163fffff",
+          "coverage": "context",
+          "end": [
+            21.42219,
+            39.83913
+          ],
+          "expected_crashes": 0.0075442,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 4.7,
+          "length_m": 745.1,
+          "midpoint": [
+            21.421932,
+            39.842267
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.4216,
+            39.8463
+          ],
+          "to_km": 5.44
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92161fffff",
+          "coverage": "context",
+          "end": [
+            21.42083,
+            39.83067
+          ],
+          "expected_crashes": 0.00899821,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 5.44,
+          "length_m": 888.7,
+          "midpoint": [
+            21.42151,
+            39.8349
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.42219,
+            39.83913
+          ],
+          "to_km": 6.33
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92165fffff",
+          "coverage": "context",
+          "end": [
+            21.42087,
+            39.82652
+          ],
+          "expected_crashes": 0.00472082,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 6.33,
+          "length_m": 466.2,
+          "midpoint": [
+            21.420462,
+            39.827945
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.42083,
+            39.83067
+          ],
+          "to_km": 6.8
+        },
+        {
+          "action": "Walk this part: there is no road for cars here.",
+          "bucket": "uncovered",
+          "cell": "8853a92165fffff",
+          "coverage": "rule_based_only",
+          "end": [
+            21.42249,
+            39.82624
+          ],
+          "expected_crashes": 0.0,
+          "expected_rate": null,
+          "expected_rate_per_km2_hour": null,
+          "from_km": 6.8,
+          "length_m": 241.6,
+          "midpoint": [
+            21.421895,
+            39.82602
+          ],
+          "model_points": 0,
+          "nightlife_points": 0,
+          "on_foot": true,
+          "percentile": null,
+          "reasons": [
+            "On foot through a pedestrian area: not a road, so it has no score"
+          ],
+          "risk_level": "UNKNOWN",
+          "risk_score": null,
+          "start": [
+            21.42087,
+            39.82652
+          ],
+          "to_km": 7.04
+        }
+      ],
+      "synthetic": false,
+      "uncovered_length_m": -0.0,
+      "walk_length_m": 241.6,
+      "walk_to_destination_m": 246,
+      "waypoints": [
+        {
+          "bucket": "extreme",
+          "cell": "8853a92113fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.410522,
+          "lon": 39.887581,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92117fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.411518,
+          "lon": 39.88387,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92111fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.412514,
+          "lon": 39.88016,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92115fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.414007,
+          "lon": 39.874594,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92103fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.416248,
+          "lon": 39.866245,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92101fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.418488,
+          "lon": 39.857896,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a9210dfffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.420729,
+          "lon": 39.849547,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92163fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.421932,
+          "lon": 39.842267,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92161fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.42151,
+          "lon": 39.8349,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92165fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.420462,
+          "lon": 39.827945,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "uncovered",
+          "cell": "8853a92165fffff",
+          "expected_rate": null,
+          "lat": 21.421895,
+          "lon": 39.82602,
+          "percentile": null,
+          "risk_level": "UNKNOWN",
+          "risk_score": null
+        }
+      ]
+    },
+    {
+      "average_percentile": 90.2,
+      "average_risk": 54.1,
+      "bars": "fallback",
+      "coverage": "context",
+      "covered_length_m": 6810.1,
+      "data_quality": {
+        "bars": "fallback",
+        "coverage_ratio": 1.0,
+        "model": "live",
+        "rain": 0,
+        "temperature": 24.8,
+        "weather": "live",
+        "wind_speed": 13.9
+      },
+      "detour_center_cell": "8853a92113fffff",
+      "detour_of": "fastest",
+      "distance_km": 7.05,
+      "duration_min": 18.0,
+      "expected_crashes_per_10km": 0.097784,
+      "expected_crashes_total": 0.068955,
+      "exposure_compared": true,
+      "geometry": [
+        [
+          21.412921,
+          39.890836
+        ],
+        [
+          21.4216,
+          39.8463
+        ],
+        [
+          21.42219,
+          39.83913
+        ],
+        [
+          21.42083,
+          39.83067
+        ],
+        [
+          21.4205,
+          39.82831
+        ],
+        [
+          21.42035,
+          39.82685
+        ],
+        [
+          21.42087,
+          39.82652
+        ],
+        [
+          21.42162,
+          39.82597
+        ],
+        [
+          21.42217,
+          39.82607
+        ],
+        [
+          21.42232,
+          39.82649
+        ],
+        [
+          21.42249,
+          39.82624
+        ]
+      ],
+      "help": {
+        "available": false,
+        "reason": "Hospital data covers New York and the UAE only."
+      },
+      "highest_risk_segment": {
+        "action": "Drive with extreme caution. Avoid high-risk areas.",
+        "bucket": "extreme",
+        "cell": "8853a92113fffff",
+        "coverage": "context",
+        "end": [
+          21.414006,
+          39.885269
+        ],
+        "expected_crashes": 0.00596157,
+        "expected_rate": 0.008692448315527726,
+        "expected_rate_per_km2_hour": 0.011794366778192301,
+        "from_km": 0.0,
+        "length_m": 588.8,
+        "midpoint": [
+          21.413554,
+          39.887588
+        ],
+        "model_points": 54.1,
+        "nightlife_points": 0,
+        "percentile": 90.2,
+        "reasons": [
+          "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+          "23:00 Saturday: late night, when fatigue and impairment peak",
+          "Live weather: dry, 25 \u00b0C (open-meteo)"
+        ],
+        "risk_level": "HIGH",
+        "risk_score": 54.1,
+        "start": [
+          21.412921,
+          39.890836
+        ],
+        "to_km": 0.59
+      },
+      "is_balanced": false,
+      "is_fastest": false,
+      "is_safest": false,
+      "max_percentile": 90.2,
+      "max_waypoint_risk": 54.1,
+      "model_version": "2026.11.03-1",
+      "provider": "synthesized",
+      "rank": 2,
+      "risk_level": "HIGH",
+      "route_type": "detour",
+      "segments": [
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92113fffff",
+          "coverage": "context",
+          "end": [
+            21.414006,
+            39.885269
+          ],
+          "expected_crashes": 0.00596157,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 0.0,
+          "length_m": 588.8,
+          "midpoint": [
+            21.413554,
+            39.887588
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.412921,
+            39.890836
+          ],
+          "to_km": 0.59
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92111fffff",
+          "coverage": "context",
+          "end": [
+            21.415633,
+            39.876918
+          ],
+          "expected_crashes": 0.00894228,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 0.59,
+          "length_m": 883.2,
+          "midpoint": [
+            21.41482,
+            39.881094
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.414006,
+            39.885269
+          ],
+          "to_km": 1.47
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92115fffff",
+          "coverage": "context",
+          "end": [
+            21.415995,
+            39.875063
+          ],
+          "expected_crashes": 0.00198716,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 1.47,
+          "length_m": 196.3,
+          "midpoint": [
+            21.415904,
+            39.875527
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.415633,
+            39.876918
+          ],
+          "to_km": 1.67
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a9211dfffff",
+          "coverage": "context",
+          "end": [
+            21.416899,
+            39.870424
+          ],
+          "expected_crashes": 0.00496788,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 1.67,
+          "length_m": 490.6,
+          "midpoint": [
+            21.416447,
+            39.872743
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.415995,
+            39.875063
+          ],
+          "to_km": 2.16
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92103fffff",
+          "coverage": "context",
+          "end": [
+            21.418345,
+            39.863001
+          ],
+          "expected_crashes": 0.00794855,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 2.16,
+          "length_m": 785.0,
+          "midpoint": [
+            21.417713,
+            39.866248
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.416899,
+            39.870424
+          ],
+          "to_km": 2.94
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92101fffff",
+          "coverage": "context",
+          "end": [
+            21.420153,
+            39.853723
+          ],
+          "expected_crashes": 0.00993558,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 2.94,
+          "length_m": 981.3,
+          "midpoint": [
+            21.41934,
+            39.857898
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.418345,
+            39.863001
+          ],
+          "to_km": 3.93
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a9210dfffff",
+          "coverage": "context",
+          "end": [
+            21.4216,
+            39.8463
+          ],
+          "expected_crashes": 0.00794838,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 3.93,
+          "length_m": 785.0,
+          "midpoint": [
+            21.420967,
+            39.849547
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.420153,
+            39.853723
+          ],
+          "to_km": 4.71
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92163fffff",
+          "coverage": "context",
+          "end": [
+            21.42219,
+            39.83913
+          ],
+          "expected_crashes": 0.0075442,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 4.71,
+          "length_m": 745.1,
+          "midpoint": [
+            21.421932,
+            39.842267
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.4216,
+            39.8463
+          ],
+          "to_km": 5.46
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92161fffff",
+          "coverage": "context",
+          "end": [
+            21.42083,
+            39.83067
+          ],
+          "expected_crashes": 0.00899821,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 5.46,
+          "length_m": 888.7,
+          "midpoint": [
+            21.42151,
+            39.8349
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.42219,
+            39.83913
+          ],
+          "to_km": 6.34
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92165fffff",
+          "coverage": "context",
+          "end": [
+            21.42087,
+            39.82652
+          ],
+          "expected_crashes": 0.00472082,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 6.34,
+          "length_m": 466.2,
+          "midpoint": [
+            21.420462,
+            39.827945
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.42083,
+            39.83067
+          ],
+          "to_km": 6.81
+        },
+        {
+          "action": "Walk this part: there is no road for cars here.",
+          "bucket": "uncovered",
+          "cell": "8853a92165fffff",
+          "coverage": "rule_based_only",
+          "end": [
+            21.42249,
+            39.82624
+          ],
+          "expected_crashes": 0.0,
+          "expected_rate": null,
+          "expected_rate_per_km2_hour": null,
+          "from_km": 6.81,
+          "length_m": 241.6,
+          "midpoint": [
+            21.421895,
+            39.82602
+          ],
+          "model_points": 0,
+          "nightlife_points": 0,
+          "on_foot": true,
+          "percentile": null,
+          "reasons": [
+            "On foot through a pedestrian area: not a road, so it has no score"
+          ],
+          "risk_level": "UNKNOWN",
+          "risk_score": null,
+          "start": [
+            21.42087,
+            39.82652
+          ],
+          "to_km": 7.05
+        }
+      ],
+      "synthetic": true,
+      "uncovered_length_m": -0.0,
+      "walk_length_m": 241.6,
+      "walk_to_destination_m": 246,
+      "waypoints": [
+        {
+          "bucket": "extreme",
+          "cell": "8853a92113fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.413554,
+          "lon": 39.887588,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92111fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.41482,
+          "lon": 39.881094,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92115fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.415904,
+          "lon": 39.875527,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a9211dfffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.416447,
+          "lon": 39.872743,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92103fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.417713,
+          "lon": 39.866248,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92101fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.41934,
+          "lon": 39.857898,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a9210dfffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.420967,
+          "lon": 39.849547,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92163fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.421932,
+          "lon": 39.842267,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92161fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.42151,
+          "lon": 39.8349,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92165fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.420462,
+          "lon": 39.827945,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "uncovered",
+          "cell": "8853a92165fffff",
+          "expected_rate": null,
+          "lat": 21.421895,
+          "lon": 39.82602,
+          "percentile": null,
+          "risk_level": "UNKNOWN",
+          "risk_score": null
+        }
+      ]
+    },
+    {
+      "average_percentile": 90.2,
+      "average_risk": 54.1,
+      "bars": "fallback",
+      "coverage": "context",
+      "covered_length_m": 6810.1,
+      "data_quality": {
+        "bars": "fallback",
+        "coverage_ratio": 1.0,
+        "model": "live",
+        "rain": 0,
+        "temperature": 24.8,
+        "weather": "live",
+        "wind_speed": 13.9
+      },
+      "detour_center_cell": "8853a92113fffff",
+      "detour_of": "fastest",
+      "distance_km": 7.05,
+      "duration_min": 18.0,
+      "expected_crashes_per_10km": 0.097784,
+      "expected_crashes_total": 0.068955,
+      "exposure_compared": true,
+      "geometry": [
+        [
+          21.406879,
+          39.888964
+        ],
+        [
+          21.4216,
+          39.8463
+        ],
+        [
+          21.42219,
+          39.83913
+        ],
+        [
+          21.42083,
+          39.83067
+        ],
+        [
+          21.4205,
+          39.82831
+        ],
+        [
+          21.42035,
+          39.82685
+        ],
+        [
+          21.42087,
+          39.82652
+        ],
+        [
+          21.42162,
+          39.82597
+        ],
+        [
+          21.42217,
+          39.82607
+        ],
+        [
+          21.42232,
+          39.82649
+        ],
+        [
+          21.42249,
+          39.82624
+        ]
+      ],
+      "help": {
+        "available": false,
+        "reason": "Hospital data covers New York and the UAE only."
+      },
+      "highest_risk_segment": {
+        "action": "Drive with extreme caution. Avoid high-risk areas.",
+        "bucket": "extreme",
+        "cell": "8853a921e9fffff",
+        "coverage": "context",
+        "end": [
+          21.407492,
+          39.887186
+        ],
+        "expected_crashes": 0.00198723,
+        "expected_rate": 0.008692448315527726,
+        "expected_rate_per_km2_hour": 0.011794366778192301,
+        "from_km": 0.0,
+        "length_m": 196.3,
+        "midpoint": [
+          21.407339,
+          39.887631
+        ],
+        "model_points": 54.1,
+        "nightlife_points": 0,
+        "percentile": 90.2,
+        "reasons": [
+          "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+          "23:00 Saturday: late night, when fatigue and impairment peak",
+          "Live weather: dry, 25 \u00b0C (open-meteo)"
+        ],
+        "risk_level": "HIGH",
+        "risk_score": 54.1,
+        "start": [
+          21.406879,
+          39.888964
+        ],
+        "to_km": 0.2
+      },
+      "is_balanced": false,
+      "is_fastest": false,
+      "is_safest": false,
+      "max_percentile": 90.2,
+      "max_waypoint_risk": 54.1,
+      "model_version": "2026.11.03-1",
+      "provider": "synthesized",
+      "rank": 3,
+      "risk_level": "HIGH",
+      "route_type": "detour",
+      "segments": [
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a921e9fffff",
+          "coverage": "context",
+          "end": [
+            21.407492,
+            39.887186
+          ],
+          "expected_crashes": 0.00198723,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 0.0,
+          "length_m": 196.3,
+          "midpoint": [
+            21.407339,
+            39.887631
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.406879,
+            39.888964
+          ],
+          "to_km": 0.2
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92117fffff",
+          "coverage": "context",
+          "end": [
+            21.410559,
+            39.878298
+          ],
+          "expected_crashes": 0.00993602,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 0.2,
+          "length_m": 981.3,
+          "midpoint": [
+            21.409179,
+            39.882298
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.407492,
+            39.887186
+          ],
+          "to_km": 1.18
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92115fffff",
+          "coverage": "context",
+          "end": [
+            21.413319,
+            39.870299
+          ],
+          "expected_crashes": 0.00894226,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 1.18,
+          "length_m": 883.2,
+          "midpoint": [
+            21.411939,
+            39.874298
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.410559,
+            39.878298
+          ],
+          "to_km": 2.06
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92103fffff",
+          "coverage": "context",
+          "end": [
+            21.416386,
+            39.86141
+          ],
+          "expected_crashes": 0.00993567,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 2.06,
+          "length_m": 981.3,
+          "midpoint": [
+            21.415006,
+            39.86541
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.413319,
+            39.870299
+          ],
+          "to_km": 3.04
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92101fffff",
+          "coverage": "context",
+          "end": [
+            21.419147,
+            39.853411
+          ],
+          "expected_crashes": 0.00894195,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 3.04,
+          "length_m": 883.1,
+          "midpoint": [
+            21.417766,
+            39.85741
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.416386,
+            39.86141
+          ],
+          "to_km": 3.93
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92105fffff",
+          "coverage": "context",
+          "end": [
+            21.419453,
+            39.852522
+          ],
+          "expected_crashes": 0.00099354,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 3.93,
+          "length_m": 98.1,
+          "midpoint": [
+            21.4193,
+            39.852966
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.419147,
+            39.853411
+          ],
+          "to_km": 4.02
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a9210dfffff",
+          "coverage": "context",
+          "end": [
+            21.4216,
+            39.8463
+          ],
+          "expected_crashes": 0.00695473,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 4.02,
+          "length_m": 686.9,
+          "midpoint": [
+            21.420527,
+            39.849411
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.419453,
+            39.852522
+          ],
+          "to_km": 4.71
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92163fffff",
+          "coverage": "context",
+          "end": [
+            21.42219,
+            39.83913
+          ],
+          "expected_crashes": 0.0075442,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 4.71,
+          "length_m": 745.1,
+          "midpoint": [
+            21.421932,
+            39.842267
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.4216,
+            39.8463
+          ],
+          "to_km": 5.46
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92161fffff",
+          "coverage": "context",
+          "end": [
+            21.42083,
+            39.83067
+          ],
+          "expected_crashes": 0.00899821,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 5.46,
+          "length_m": 888.7,
+          "midpoint": [
+            21.42151,
+            39.8349
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.42219,
+            39.83913
+          ],
+          "to_km": 6.34
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92165fffff",
+          "coverage": "context",
+          "end": [
+            21.42087,
+            39.82652
+          ],
+          "expected_crashes": 0.00472082,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 6.34,
+          "length_m": 466.2,
+          "midpoint": [
+            21.420462,
+            39.827945
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.42083,
+            39.83067
+          ],
+          "to_km": 6.81
+        },
+        {
+          "action": "Walk this part: there is no road for cars here.",
+          "bucket": "uncovered",
+          "cell": "8853a92165fffff",
+          "coverage": "rule_based_only",
+          "end": [
+            21.42249,
+            39.82624
+          ],
+          "expected_crashes": 0.0,
+          "expected_rate": null,
+          "expected_rate_per_km2_hour": null,
+          "from_km": 6.81,
+          "length_m": 241.6,
+          "midpoint": [
+            21.421895,
+            39.82602
+          ],
+          "model_points": 0,
+          "nightlife_points": 0,
+          "on_foot": true,
+          "percentile": null,
+          "reasons": [
+            "On foot through a pedestrian area: not a road, so it has no score"
+          ],
+          "risk_level": "UNKNOWN",
+          "risk_score": null,
+          "start": [
+            21.42087,
+            39.82652
+          ],
+          "to_km": 7.05
+        }
+      ],
+      "synthetic": true,
+      "uncovered_length_m": -0.0,
+      "walk_length_m": 241.6,
+      "walk_to_destination_m": 246,
+      "waypoints": [
+        {
+          "bucket": "extreme",
+          "cell": "8853a921e9fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.407339,
+          "lon": 39.887631,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92117fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.409179,
+          "lon": 39.882298,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92115fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.411939,
+          "lon": 39.874298,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92103fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.415006,
+          "lon": 39.86541,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92101fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.417766,
+          "lon": 39.85741,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92105fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.4193,
+          "lon": 39.852966,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a9210dfffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.420527,
+          "lon": 39.849411,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92163fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.421932,
+          "lon": 39.842267,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92161fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.42151,
+          "lon": 39.8349,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92165fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.420462,
+          "lon": 39.827945,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "uncovered",
+          "cell": "8853a92165fffff",
+          "expected_rate": null,
+          "lat": 21.421895,
+          "lon": 39.82602,
+          "percentile": null,
+          "risk_level": "UNKNOWN",
+          "risk_score": null
+        }
+      ]
+    },
+    {
+      "average_percentile": 90.2,
+      "average_risk": 54.1,
+      "bars": "fallback",
+      "coverage": "context",
+      "covered_length_m": 6848.9,
+      "data_quality": {
+        "bars": "fallback",
+        "coverage_ratio": 1.0,
+        "model": "live",
+        "rain": 0,
+        "temperature": 24.8,
+        "weather": "live",
+        "wind_speed": 13.9
+      },
+      "detour_center_cell": "8853a92113fffff",
+      "detour_of": "fastest",
+      "distance_km": 7.09,
+      "duration_min": 18.1,
+      "expected_crashes_per_10km": 0.097803,
+      "expected_crashes_total": 0.069347,
+      "exposure_compared": true,
+      "geometry": [
+        [
+          21.415942,
+          39.891772
+        ],
+        [
+          21.4216,
+          39.8463
+        ],
+        [
+          21.42219,
+          39.83913
+        ],
+        [
+          21.42083,
+          39.83067
+        ],
+        [
+          21.4205,
+          39.82831
+        ],
+        [
+          21.42035,
+          39.82685
+        ],
+        [
+          21.42087,
+          39.82652
+        ],
+        [
+          21.42162,
+          39.82597
+        ],
+        [
+          21.42217,
+          39.82607
+        ],
+        [
+          21.42232,
+          39.82649
+        ],
+        [
+          21.42249,
+          39.82624
+        ]
+      ],
+      "help": {
+        "available": false,
+        "reason": "Hospital data covers New York and the UAE only."
+      },
+      "highest_risk_segment": {
+        "action": "Drive with extreme caution. Avoid high-risk areas.",
+        "bucket": "extreme",
+        "cell": "8853a92113fffff",
+        "coverage": "context",
+        "end": [
+          21.416531,
+          39.887035
+        ],
+        "expected_crashes": 0.00500882,
+        "expected_rate": 0.008692448315527726,
+        "expected_rate_per_km2_hour": 0.011794366778192301,
+        "from_km": 0.0,
+        "length_m": 494.7,
+        "midpoint": [
+          21.416237,
+          39.889403
+        ],
+        "model_points": 54.1,
+        "nightlife_points": 0,
+        "percentile": 90.2,
+        "reasons": [
+          "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+          "23:00 Saturday: late night, when fatigue and impairment peak",
+          "Live weather: dry, 25 \u00b0C (open-meteo)"
+        ],
+        "risk_level": "HIGH",
+        "risk_score": 54.1,
+        "start": [
+          21.415942,
+          39.891772
+        ],
+        "to_km": 0.49
+      },
+      "is_balanced": false,
+      "is_fastest": false,
+      "is_safest": false,
+      "max_percentile": 90.2,
+      "max_waypoint_risk": 54.1,
+      "model_version": "2026.11.03-1",
+      "provider": "synthesized",
+      "rank": 4,
+      "risk_level": "HIGH",
+      "route_type": "detour",
+      "segments": [
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92113fffff",
+          "coverage": "context",
+          "end": [
+            21.416531,
+            39.887035
+          ],
+          "expected_crashes": 0.00500882,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 0.0,
+          "length_m": 494.7,
+          "midpoint": [
+            21.416237,
+            39.889403
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.415942,
+            39.891772
+          ],
+          "to_km": 0.49
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92111fffff",
+          "coverage": "context",
+          "end": [
+            21.41771,
+            39.877562
+          ],
+          "expected_crashes": 0.01001758,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 0.49,
+          "length_m": 989.4,
+          "midpoint": [
+            21.41718,
+            39.881825
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.416531,
+            39.887035
+          ],
+          "to_km": 1.48
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a9211dfffff",
+          "coverage": "context",
+          "end": [
+            21.418653,
+            39.869983
+          ],
+          "expected_crashes": 0.00801401,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 1.48,
+          "length_m": 791.5,
+          "midpoint": [
+            21.418241,
+            39.873299
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.41771,
+            39.877562
+          ],
+          "to_km": 2.28
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92103fffff",
+          "coverage": "context",
+          "end": [
+            21.419478,
+            39.863352
+          ],
+          "expected_crashes": 0.00701221,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 2.28,
+          "length_m": 692.5,
+          "midpoint": [
+            21.419066,
+            39.866668
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.418653,
+            39.869983
+          ],
+          "to_km": 2.97
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92101fffff",
+          "coverage": "context",
+          "end": [
+            21.420657,
+            39.853879
+          ],
+          "expected_crashes": 0.01001738,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 2.97,
+          "length_m": 989.3,
+          "midpoint": [
+            21.420127,
+            39.858142
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.419478,
+            39.863352
+          ],
+          "to_km": 3.96
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a9210dfffff",
+          "coverage": "context",
+          "end": [
+            21.4216,
+            39.8463
+          ],
+          "expected_crashes": 0.00801385,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 3.96,
+          "length_m": 791.5,
+          "midpoint": [
+            21.421187,
+            39.849616
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.420657,
+            39.853879
+          ],
+          "to_km": 4.75
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92163fffff",
+          "coverage": "context",
+          "end": [
+            21.42219,
+            39.83913
+          ],
+          "expected_crashes": 0.0075442,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 4.75,
+          "length_m": 745.1,
+          "midpoint": [
+            21.421932,
+            39.842267
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.4216,
+            39.8463
+          ],
+          "to_km": 5.49
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92161fffff",
+          "coverage": "context",
+          "end": [
+            21.42083,
+            39.83067
+          ],
+          "expected_crashes": 0.00899821,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 5.49,
+          "length_m": 888.7,
+          "midpoint": [
+            21.42151,
+            39.8349
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.42219,
+            39.83913
+          ],
+          "to_km": 6.38
+        },
+        {
+          "action": "Drive with extreme caution. Avoid high-risk areas.",
+          "bucket": "extreme",
+          "cell": "8853a92165fffff",
+          "coverage": "context",
+          "end": [
+            21.42087,
+            39.82652
+          ],
+          "expected_crashes": 0.00472082,
+          "expected_rate": 0.008692448315527726,
+          "expected_rate_per_km2_hour": 0.011794366778192301,
+          "from_km": 6.38,
+          "length_m": 466.2,
+          "midpoint": [
+            21.420462,
+            39.827945
+          ],
+          "model_points": 54.1,
+          "nightlife_points": 0,
+          "percentile": 90.2,
+          "reasons": [
+            "Saudi Arabia: 35.9 road deaths per 100k people (2019), above the world median of 14.9",
+            "23:00 Saturday: late night, when fatigue and impairment peak",
+            "Live weather: dry, 25 \u00b0C (open-meteo)"
+          ],
+          "risk_level": "HIGH",
+          "risk_score": 54.1,
+          "start": [
+            21.42083,
+            39.83067
+          ],
+          "to_km": 6.85
+        },
+        {
+          "action": "Walk this part: there is no road for cars here.",
+          "bucket": "uncovered",
+          "cell": "8853a92165fffff",
+          "coverage": "rule_based_only",
+          "end": [
+            21.42249,
+            39.82624
+          ],
+          "expected_crashes": 0.0,
+          "expected_rate": null,
+          "expected_rate_per_km2_hour": null,
+          "from_km": 6.85,
+          "length_m": 241.6,
+          "midpoint": [
+            21.421895,
+            39.82602
+          ],
+          "model_points": 0,
+          "nightlife_points": 0,
+          "on_foot": true,
+          "percentile": null,
+          "reasons": [
+            "On foot through a pedestrian area: not a road, so it has no score"
+          ],
+          "risk_level": "UNKNOWN",
+          "risk_score": null,
+          "start": [
+            21.42087,
+            39.82652
+          ],
+          "to_km": 7.09
+        }
+      ],
+      "synthetic": true,
+      "uncovered_length_m": -0.0,
+      "walk_length_m": 241.6,
+      "walk_to_destination_m": 246,
+      "waypoints": [
+        {
+          "bucket": "extreme",
+          "cell": "8853a92113fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.416237,
+          "lon": 39.889403,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92111fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.41718,
+          "lon": 39.881825,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a9211dfffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.418241,
+          "lon": 39.873299,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92103fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.419066,
+          "lon": 39.866668,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92101fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.420127,
+          "lon": 39.858142,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a9210dfffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.421187,
+          "lon": 39.849616,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92163fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.421932,
+          "lon": 39.842267,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92161fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.42151,
+          "lon": 39.8349,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "extreme",
+          "cell": "8853a92165fffff",
+          "expected_rate": 0.008692448315527726,
+          "lat": 21.420462,
+          "lon": 39.827945,
+          "percentile": 90.2,
+          "risk_level": "HIGH",
+          "risk_score": 54.1
+        },
+        {
+          "bucket": "uncovered",
+          "cell": "8853a92165fffff",
+          "expected_rate": null,
+          "lat": 21.421895,
+          "lon": 39.82602,
+          "percentile": null,
+          "risk_level": "UNKNOWN",
+          "risk_score": null
+        }
+      ]
+    }
+  ],
+  "routing_source": "captured-fake-haram",
+  "schema_version": "1.0.0",
+  "total_routes": 4,
+  "via_alternatives": {
+    "added": 0,
+    "attempted": false,
+    "candidate_count": 0,
+    "enabled": false,
+    "reason": null,
+    "rejected": {
+      "backtrack": 0,
+      "duplicate": 0,
+      "too_long": 0,
+      "unscorable": 0
+    },
+    "returned": 0
+  },
+  "warnings": [
+    "Nightlife data unavailable for part of this trip - counted as none",
+    "Outside the crash models: route risk is an estimate from routed speed, junctions, time, weather, nightlife and the country's road-death rate"
+  ]
+}

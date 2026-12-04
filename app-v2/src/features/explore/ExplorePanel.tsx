@@ -203,6 +203,8 @@ export function ExplorePanel({
     risk?.coverage === "rule_based_only" &&
     risk.model_points === 0 &&
     risk.nightlife_points === 0;
+  // A footpath, square or courtyard with no road for cars near it: not scored.
+  const pedestrian = risk?.coverage_reason === "pedestrian_area";
 
   return (
     <main id="panel" tabIndex={-1} className="explore-panel panel" aria-label="Selected location risk">
@@ -244,7 +246,9 @@ export function ExplorePanel({
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="eyebrow">
-              {risk?.coverage === "context"
+              {pedestrian
+                ? "Pedestrian area"
+                : risk?.coverage === "context"
                 ? learned
                   ? "Global crash model"
                   : "Global estimate"
@@ -279,7 +283,7 @@ export function ExplorePanel({
             <div className="score-meta">
               <span className="eyebrow">Score / 100</span>
               <span className="score-band" style={{ color: "var(--color-ink-dim, #8a97a8)" }}>
-                No crash data here
+                {pedestrian ? "Not a road" : "No crash data here"}
               </span>
             </div>
           </div>
@@ -346,7 +350,14 @@ export function ExplorePanel({
               </Notice>
             )}
 
-            {risk.coverage === "rule_based_only" && (
+            {pedestrian && (
+              <Notice tone="info">
+                This is a place for people on foot, not a road
+                {risk.pedestrian ? `: the nearest road for cars is about ${risk.pedestrian.car_road_m} m away` : ""}.
+                S.O.B.E.R. scores roads, so it gives no score here.
+              </Notice>
+            )}
+            {risk.coverage === "rule_based_only" && !pedestrian && (
               <Notice tone="warn">
                 {risk.coverage_reason === "no_road_here"
                   ? "No mapped road here. This looks like open water or empty land, so S.O.B.E.R. will not give a risk band."
@@ -399,14 +410,17 @@ export function ExplorePanel({
             </div>
             )}
 
-            <DangerProfileCard
-              profile={risk.danger_types}
-              coverage={risk.coverage}
-              layer={dangerLayer}
-              onLayer={onDangerLayer}
-              validated={validatedDanger}
-              flagged={flaggedDangers}
-            />
+            {/* Not a road: there is no kind of crash to describe. */}
+            {!pedestrian && (
+              <DangerProfileCard
+                profile={risk.danger_types}
+                coverage={risk.coverage}
+                layer={dangerLayer}
+                onLayer={onDangerLayer}
+                validated={validatedDanger}
+                flagged={flaggedDangers}
+              />
+            )}
 
             <ResponseGapCard
               data={responseGap}
@@ -441,7 +455,8 @@ export function ExplorePanel({
 
             <div className="divider" />
 
-            <TrendStrip data={trend} hour={hour} onHour={onHour} />
+            {/* No road, no hours to compare: 24 empty bars would only look like "safe all day". */}
+            {!pedestrian && <TrendStrip data={trend} hour={hour} onHour={onHour} />}
 
             <div className="data-line">
               <span className="eyebrow">Data quality</span>

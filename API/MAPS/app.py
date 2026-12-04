@@ -23,6 +23,7 @@ from route_engine import (
     RoutePlanningError,
     current_route_hint,
     departure_slots,
+    haversine_m,
     plan_departures,
     name_from_guidance,
     plan_routes,
@@ -144,6 +145,143 @@ def no_road_answer(cell):
     }
 
 
+#: ``coverage_reason`` of a point in a pedestrian area: a footpath, a square or a
+#: mosque courtyard with no road for cars near it (``providers.pedestrian_area``).
+PEDESTRIAN_REASON = "pedestrian_area"
+
+
+def pedestrian_answer(cell, walk):
+    """A pedestrian area is not a road: no score, no risk band, no road reasons."""
+    return {
+        "cell": cell,
+        "coverage": "rule_based_only",
+        "coverage_reason": PEDESTRIAN_REASON,
+        "model_available": True,
+        "model_version": None,
+        "expected_rate": None,
+        "expected_rate_per_km2_hour": None,
+        "percentile": None,
+        "model_points": 0,
+        "nightlife_points": 0,
+        "risk_score": 0,
+        # No band: "LOW" would read as an all-clear for a place nobody drives.
+        "risk_level": "UNKNOWN",
+        "action": "Nothing to score here: this is a place for people on foot, not a road.",
+        "reasons": [
+            "Pedestrian area: the nearest road for cars is about "
+            f"{walk['car_road_m']} m away, so there is no road here to score"
+        ],
+        "cell_area_km2": None,
+        "pedestrian": {
+            "car_road_m": walk["car_road_m"],
+            "walkway_m": walk["walkway_m"],
+            "name": walk.get("name"),
+        },
+    }
+
+
+def pedestrian_here(lat, lon, road=None):
+    """The pedestrian-area verdict for one looked-up point, or None (``providers.pedestrian_area``).
+
+    Only for a single point someone asked about. Never inside the NYC crash
+    model, whose answer is a map cell's crash count with no road lookup, and
+    never on a route, whose stretches come from a car router.
+    """
+    if not CONTEXT_ENABLED or in_model_area(lat, lon):
+        return None
+    if road is None:
+        providers.road_at(lat, lon)  # cached; the verdict needs a finished lookup
+    return providers.pedestrian_area(lat, lon)
+
+
+#: A route that stops this far or more from the point asked for leaves a walk.
+WALK_END_MIN_M = 40.0
+#: How long a trip waits for its two ends' pedestrian checks, counted from the
+#: request's start. They run while the routers work, so usually cost nothing.
+WALK_END_DEADLINE_S = 4.0
+#: Inside a pedestrian end's "no car road" circle a route point is walked. The
+#: circle's radius is the distance to the nearest car road, less this much for
+#: where the router and OpenStreetMap draw that road a little apart.
+WALK_EDGE_TOLERANCE_M = 15.0
+
+
+def trip_walk_areas(origin, destination):
+    """Start the pedestrian checks of a trip's two ends; returns a function that waits for them.
+
+    The function returns ``{point: verdict}`` for the ends that are pedestrian
+    areas (``providers.pedestrian_area``); an unanswered check counts as not.
+    """
+    started = time.time()
+    futures = {point: _PREFETCH.submit(pedestrian_here, point[0], point[1]) for point in {origin, destination}}
+    answer: dict = {}
+
+    def result():
+        if not answer.get("done"):
+            concurrent.futures.wait(futures.values(), timeout=max(0.0, WALK_END_DEADLINE_S - (time.time() - started)))
+            areas = {}
+            for point, future in futures.items():
+                try:
+                    verdict = future.result() if future.done() else None
+                except Exception:  # noqa: BLE001 - an unanswered check leaves the trip as it was
+                    verdict = None
+                if verdict:
+                    areas[point] = verdict
+            answer.update(done=True, areas=areas, finished=all(future.done() for future in futures.values()))
+        return answer["areas"]
+
+    # False when a check was still running at the deadline: the trip is then
+    # scored without it and not kept as complete, so the next ask tries again.
+    result.finished = lambda: answer.get("finished", True)
+    return result
+
+
+def walked_at(areas):
+    """``(lat, lon) -> bool``: is a route point inside a pedestrian end's "no car road" circle?
+
+    The nearest car road to the end is ``car_road_m`` away, so no car road comes
+    nearer to it than that: a route point nearer than that is on a walkway.
+    """
+    circles = [
+        (lat, lon, verdict["car_road_m"] - WALK_EDGE_TOLERANCE_M) for (lat, lon), verdict in areas.items()
+    ]
+
+    def inside(lat, lon):
+        return any(haversine_m(lat, lon, clat, clon) < radius for clat, clon, radius in circles)
+
+    return inside
+
+
+def mark_walk_ends(routes, origin, destination, areas):
+    """Say how far each route is walked at an end that is a pedestrian area.
+
+    Some routers stop at the last road a car can use (OSRM: 227 m short of the
+    Kaaba); others draw on into the pedestrian area (TomTom: to 4 m from it),
+    and that part is scored as walked (``walk_length_m``). Either way,
+    ``walk_from_origin_m`` and ``walk_to_destination_m`` give the distance on
+    foot: the walked stretches at that end plus any gap to the point asked for.
+    """
+    for route in routes:
+        geometry = route.get("geometry") or []
+        segments = route.get("segments") or []
+        if len(geometry) < 2:
+            continue
+        for key, point, end, ordered in (
+            ("walk_from_origin_m", origin, geometry[0], segments),
+            ("walk_to_destination_m", destination, geometry[-1], list(reversed(segments))),
+        ):
+            if point not in areas:
+                continue
+            walked = 0.0
+            for segment in ordered:
+                if not segment.get("on_foot"):
+                    break
+                walked += float(segment.get("length_m") or 0.0)
+            gap = haversine_m(point[0], point[1], end[0], end[1])
+            total = walked + gap
+            if walked > 0 or gap >= WALK_END_MIN_M:
+                route[key] = round(total)
+
+
 def nothing_here(lat, lon, hint, lookup_road, road=None):
     """True when a point is open water or empty land: no road, nothing to score.
 
@@ -221,6 +359,12 @@ def score_point(lat, lon, hour, day_of_week, *, weather=None, bars=None, road=No
     result = risk_model.score(lat, lon, hour, day_of_week, weather=weather, bars=bars)
     if result.get("coverage") != "rule_based_only" or in_model_area(lat, lon):
         return result
+    # One point asked about (not a route stretch or a map tile): a footpath or a
+    # square far from any car road is not a road, whichever model covers it.
+    if lookup_road and current_route_hint(lat, lon) is None:
+        walk = pedestrian_here(lat, lon, road)
+        if walk:
+            return pedestrian_answer(result.get("cell"), walk)
     # A region the global crash model serves: a learned answer, offline.
     if global_covers(lat, lon):
         learned = GLOBAL_MODEL.score(lat, lon, hour, day_of_week, road=road)
@@ -337,6 +481,9 @@ def place_for(lat, lon, result):
     when nothing nearby has a name; the app then shows coordinates.
     """
     coverage = result.get("coverage")
+    if result.get("coverage_reason") == PEDESTRIAN_REASON:
+        name = (result.get("pedestrian") or {}).get("name")
+        return {"name": name or "Pedestrian area", "area": "Pedestrian area" if name else None, "source": "walkway"}
     if coverage == "model":
         info = risk_model.cell_info(result.get("cell"))
         if info and info.get("name"):
@@ -558,7 +705,7 @@ def risk():
             "Outside the NYC crash model: this is an estimate from road, time, "
             "weather, nightlife and country data, not a trained crash model"
         )
-    elif result["coverage"] != "model":
+    elif result["coverage"] != "model" and result.get("coverage_reason") != PEDESTRIAN_REASON:
         warnings.append(
             "No learned crash surface for this location - model points are unavailable"
         )
@@ -602,6 +749,8 @@ def risk():
         "coverage": result["coverage"],
         "coverage_reason": result["coverage_reason"],
         "context": result.get("context"),
+        # A pedestrian area: how far the nearest car road and walkway are.
+        "pedestrian": result.get("pedestrian"),
         "data_quality": {
             "model": "live" if result["model_available"] else "unavailable",
             "weather": weather_source,
@@ -751,6 +900,8 @@ def safe_route():
         in_model_area(origin_lat, origin_lon) and in_model_area(dest_lat, dest_lon)
     )
     nightlife_deadline = time.time() + NIGHTLIFE_ROUTE_BUDGET_S
+    # Is either end a pedestrian area (the Haram, a square)? Asked while the routers work.
+    walk_areas = trip_walk_areas((origin_lat, origin_lon), (dest_lat, dest_lon))
     trip_venues = (
         _PREFETCH.submit(_trip_venues, (origin_lat, origin_lon), (dest_lat, dest_lon))
         if outside_trip else None
@@ -831,6 +982,10 @@ def safe_route():
 
         if GLOBAL_ENABLED and GLOBAL_MODEL is not None:
             score_at.prepare = GLOBAL_MODEL.prepare_points
+        # Where the route runs on into a pedestrian area at either end, it is walked (H-3).
+        areas = walk_areas()
+        if areas:
+            score_at.on_foot = walked_at(areas)
 
         return score_at, {
             "weather": weather_source,
@@ -923,6 +1078,9 @@ def safe_route():
         route["bars"] = route.get("data_quality", {}).get("bars")
         # If something goes wrong on this road, how far away is help? Information only.
         route["help"] = response_gap.route_help(route.get("segments", []), help_region, HOSPITALS.region)
+    # Car roads stop short of a pedestrian area (the Haram, a square, a park):
+    # the rest is on foot. Said on the route, never scored (H-3).
+    mark_walk_ends(scored_routes, (origin_lat, origin_lon), (dest_lat, dest_lon), walk_areas())
 
     coverage_values = {route["coverage"] for route in scored_routes}
     if coverage_values == {"model"}:
@@ -1115,7 +1273,10 @@ def safe_route():
     # the list on screen (its chart, plan and directions) still reuse it: redoing
     # a 2,000 km trip for each would take minutes and could change the list.
     missing_traffic = traffic_status is not None and not traffic_status["available"] and traffic.configured()
-    complete = "fallback" not in weather_sources and "fallback" not in bars_sources and not missing_traffic
+    complete = (
+        "fallback" not in weather_sources and "fallback" not in bars_sources and not missing_traffic
+        and walk_areas.finished()
+    )
     cache_route(cache_key, {"routes": response_data, "last_updated": time.time(), "complete": complete})
     return jsonify(response_data)
 
@@ -2343,9 +2504,11 @@ def risk_trend():
 
     (temperature, rain, wind_speed), weather_source, bars, bars_source, road = _conditions(lat, lon)
 
-    # In a global-model region the whole day comes from one prediction.
+    # In a global-model region the whole day comes from one prediction; a
+    # pedestrian area has no road to predict for (score_point says so per hour).
+    walk = None if in_model_area(lat, lon) else pedestrian_here(lat, lon, road if road is not None else {})
     day_answers = (
-        GLOBAL_MODEL.score_day(lat, lon, day) if global_covers(lat, lon) else None
+        GLOBAL_MODEL.score_day(lat, lon, day) if global_covers(lat, lon) and not walk else None
     )
     trend = []
     for hour in range(24):
@@ -2382,7 +2545,7 @@ def risk_trend():
         warnings.append("Live weather unavailable - the model used a missing-value path")
     elif weather_source == "stale":
         warnings.append("Weather refresh failed - using the last cached reading")
-    if first["model_points"] == 0 and risk_model.available:
+    if first["model_points"] == 0 and risk_model.available and not walk:
         warnings.append("No learned crash surface for this location")
 
     return jsonify({
@@ -2390,6 +2553,7 @@ def risk_trend():
         "day": day_names[day],
         "is_weekend": bool(is_weekend),
         "coverage": first["coverage"],
+        "coverage_reason": PEDESTRIAN_REASON if walk else None,
         "model_version": risk_model.info.version if risk_model.info else None,
         "data_quality": {
             "model": "live" if risk_model.available else "unavailable",
@@ -2543,7 +2707,7 @@ def risk_compare():
             warnings.append("Weather refresh failed - using the last cached reading")
         if bars_source == "fallback":
             warnings.append("Nightlife data unavailable - bars treated as 0")
-        if result["coverage"] != "model":
+        if result["coverage"] != "model" and result.get("coverage_reason") != PEDESTRIAN_REASON:
             warnings.append("No learned crash surface for this location")
         return {
             "lat": lat,
@@ -2589,16 +2753,23 @@ def risk_compare():
     difference = abs(score_a - score_b)
     no_road = [
         tag for tag, payload in (("A", payload_a), ("B", payload_b))
-        if payload["coverage_reason"] == NO_ROAD_REASON
+        if payload["coverage_reason"] in (NO_ROAD_REASON, PEDESTRIAN_REASON)
     ]
     if no_road:
         # A 0 here means "nothing to score", so it must not read as "safer".
         safer, difference = "EQUAL", 0.0
-        recommendation = (
-            f"Location {no_road[0]} has no mapped road, so there is nothing to compare"
-            if len(no_road) == 1
-            else "Neither location has a mapped road, so there is nothing to compare"
-        )
+        walking = {
+            tag for tag, payload in (("A", payload_a), ("B", payload_b))
+            if payload["coverage_reason"] == PEDESTRIAN_REASON
+        }
+        if len(no_road) == 1:
+            what = "is a pedestrian area with no road" if no_road[0] in walking else "has no mapped road"
+            recommendation = f"Location {no_road[0]} {what}, so there is nothing to compare"
+        else:
+            recommendation = (
+                "Neither location is on a road, so there is nothing to compare" if walking
+                else "Neither location has a mapped road, so there is nothing to compare"
+            )
     elif safer == "A":
         recommendation = f"Location A is safer by {difference:.1f} points"
     elif safer == "B":

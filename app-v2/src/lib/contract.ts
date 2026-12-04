@@ -237,6 +237,19 @@ export const RiskResponse = z.object({
     .passthrough()
     .nullable()
     .optional(),
+  /**
+   * A pedestrian area (`coverage_reason: "pedestrian_area"`): a footpath, a
+   * square or a courtyard with no road for cars near it. Not scored: no band
+   * (`risk_level` "UNKNOWN"). How far the nearest car road and walkway are.
+   */
+  pedestrian: z
+    .object({
+      car_road_m: z.number(),
+      walkway_m: z.number(),
+      name: z.string().nullable().optional(),
+    })
+    .nullable()
+    .optional(),
   model_version: z.string().nullable(),
   cell: z.string().nullable(),
   place: PlaceName,
@@ -426,6 +439,8 @@ export const RiskTrendResponse = z.object({
   day: z.string(),
   is_weekend: z.boolean(),
   coverage: Coverage,
+  /** "pedestrian_area" when the place is not a road: every hour is unscored. */
+  coverage_reason: z.string().nullable().optional(),
   model_version: z.string().nullable(),
   data_quality: DataQuality,
   warnings: z.array(z.string()),
@@ -509,6 +524,8 @@ export const RouteSegment = z.object({
   method: z.string().optional(),
   /** Straight-line km from the stretch's middle to the nearest mapped hospital (NYC and UAE only). */
   hospital_km: z.number().optional(),
+  /** Walked through a pedestrian area, not driven: no score and no band. */
+  on_foot: z.boolean().optional(),
 });
 export type RouteSegment = z.infer<typeof RouteSegment>;
 
@@ -576,6 +593,14 @@ export const Route = z.object({
   coverage: Coverage,
   covered_length_m: z.number(),
   uncovered_length_m: z.number(),
+  /** Metres of the route walked through a pedestrian area: not road, so neither scored nor unscored. */
+  walk_length_m: z.number().optional(),
+  /**
+   * The car road stops short of a pedestrian area at the destination (or the
+   * start): this many metres are on foot, outside the route and its score.
+   */
+  walk_to_destination_m: z.number().optional(),
+  walk_from_origin_m: z.number().optional(),
   /**
    * False when too much of the route is outside the crash model to rank its
    * exposure against the others: unscored distance counts as no crashes.

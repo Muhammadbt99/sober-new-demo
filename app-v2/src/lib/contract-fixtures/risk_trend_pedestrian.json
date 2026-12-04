@@ -1,0 +1,419 @@
+{
+  "average_risk": 0.0,
+  "coverage": "rule_based_only",
+  "coverage_reason": "pedestrian_area",
+  "data_quality": {
+    "bars": "fallback",
+    "model": "live",
+    "weather": "live"
+  },
+  "day": "Wednesday",
+  "is_weekend": false,
+  "location": {
+    "lat": 21.4225,
+    "lon": 39.8262
+  },
+  "model_version": "2026.11.03-1",
+  "peak_risk": {
+    "hour": 0,
+    "hour_label": "00:00",
+    "percentile": null,
+    "risk_level": "UNKNOWN",
+    "risk_score": 0
+  },
+  "safest_time": {
+    "hour": 0,
+    "hour_label": "00:00",
+    "percentile": null,
+    "risk_level": "UNKNOWN",
+    "risk_score": 0
+  },
+  "schema_version": "1.0.0",
+  "trend": [
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 0,
+      "hour_label": "00:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 1,
+      "hour_label": "01:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 2,
+      "hour_label": "02:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 3,
+      "hour_label": "03:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 4,
+      "hour_label": "04:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 5,
+      "hour_label": "05:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 6,
+      "hour_label": "06:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 7,
+      "hour_label": "07:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 8,
+      "hour_label": "08:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 9,
+      "hour_label": "09:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 10,
+      "hour_label": "10:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 11,
+      "hour_label": "11:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 12,
+      "hour_label": "12:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 13,
+      "hour_label": "13:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 14,
+      "hour_label": "14:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 15,
+      "hour_label": "15:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 16,
+      "hour_label": "16:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 17,
+      "hour_label": "17:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 18,
+      "hour_label": "18:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 19,
+      "hour_label": "19:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 20,
+      "hour_label": "20:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 21,
+      "hour_label": "21:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 22,
+      "hour_label": "22:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    },
+    {
+      "action": "Nothing to score here: this is a place for people on foot, not a road.",
+      "coverage": "rule_based_only",
+      "expected_rate": null,
+      "expected_rate_per_km2_hour": null,
+      "hour": 23,
+      "hour_label": "23:00",
+      "model_points": 0,
+      "nightlife_points": 0,
+      "percentile": null,
+      "reasons": [
+        "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+      ],
+      "risk_level": "UNKNOWN",
+      "risk_score": 0
+    }
+  ],
+  "warnings": []
+}

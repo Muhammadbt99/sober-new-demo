@@ -110,6 +110,42 @@ def fake_bad_geometry(olat, olon, dlat, dlon):
     )
 
 
+KAABA = (21.4225, 39.8262)
+# A route into Makkah drawn the way TomTom draws it: along King Abdulaziz Road,
+# then on along the Haram's walkways to 4 m from the Kaaba (H-3). The part with
+# no car road near it is walked: no score, no band.
+TO_THE_HARAM = [
+    _route(
+        [
+            [39.8899, 21.4099],
+            [39.8463, 21.4216],
+            [39.83913, 21.42219],
+            [39.83067, 21.42083],
+            [39.82831, 21.4205],
+            [39.82685, 21.42035],
+            [39.82652, 21.42087],
+            [39.82597, 21.42162],
+            [39.82607, 21.42217],
+            [39.82649, 21.42232],
+            [39.82624, 21.42249],
+        ],
+        8200,
+        1080,
+    )
+]
+
+
+def fake_haram(olat, olon, dlat, dlon):
+    return TO_THE_HARAM, "captured-fake-haram"
+
+
+def capture_pedestrian(client):
+    """H-3: a pedestrian area is not scored, and a route into one ends on foot (live lookups)."""
+    write(client, "risk_pedestrian", f"/risk?lat={KAABA[0]}&lon={KAABA[1]}&hour=3&day=2")
+    write(client, "risk_trend_pedestrian", f"/risk/trend?lat={KAABA[0]}&lon={KAABA[1]}&day=2")
+    safe_route(client, "safe_route_walk", fake_haram, (21.41, 39.89), KAABA)
+
+
 def write(client, name, path, expected_status=200):
     response = client.get(path)
     body = response.get_json()
@@ -233,6 +269,7 @@ def main_capture():
         write(client, "err_not_found", "/not-a-route", 404)
         write(client, "err_negative_radius", "/nearest_safe?lat=40.75&lon=-73.98&radius=-5", 400)
         write(client, "err_negative_top_k", "/hotspots?top_k=-1", 400)
+        capture_pedestrian(client)
 
     for stale in [
         "risk_night.json",
@@ -246,4 +283,10 @@ def main_capture():
 
 
 if __name__ == "__main__":
-    main_capture()
+    if sys.argv[1:] == ["pedestrian"]:
+        # Only the H-3 fixtures, leaving the others as they were captured.
+        app_module.app.config["TESTING"] = True
+        with app_module.app.test_client() as client:
+            capture_pedestrian(client)
+    else:
+        main_capture()

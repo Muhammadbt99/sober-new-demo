@@ -1,0 +1,65 @@
+{
+  "action": "Nothing to score here: this is a place for people on foot, not a road.",
+  "cell": "8853a9216dfffff",
+  "context": null,
+  "coverage": "rule_based_only",
+  "coverage_reason": "pedestrian_area",
+  "danger_types": null,
+  "data_quality": {
+    "bars": "fallback",
+    "model": "live",
+    "weather": "live"
+  },
+  "expected_rate": null,
+  "expected_rate_per_km2_hour": null,
+  "features": {
+    "bars": 0,
+    "cell": "8853a9216dfffff",
+    "day_of_week": 2,
+    "hour": 3,
+    "is_weekend": false,
+    "latitude": 21.4225,
+    "longitude": 39.8262,
+    "rain": 0,
+    "temperature": 24.8,
+    "wind_speed": 13.9
+  },
+  "local_time": {
+    "day_of_week": 2,
+    "hour": 3,
+    "is_weekend": false
+  },
+  "model_points": 0,
+  "model_version": null,
+  "nightlife_points": 0,
+  "pedestrian": {
+    "car_road_m": 227,
+    "name": "Tawaf",
+    "walkway_m": 6
+  },
+  "percentile": null,
+  "place": {
+    "area": "Pedestrian area",
+    "name": "Tawaf",
+    "source": "walkway"
+  },
+  "reasons": [
+    "Pedestrian area: the nearest road for cars is about 227 m away, so there is no road here to score"
+  ],
+  "risk_breakdown": {
+    "expected_rate": null,
+    "expected_rate_per_km2_hour": null,
+    "model": 0,
+    "model_max": 60,
+    "nightlife": 0,
+    "nightlife_max": 40,
+    "percentile": null,
+    "total": 0
+  },
+  "risk_level": "UNKNOWN",
+  "risk_score": 0,
+  "schema_version": "1.0.0",
+  "warnings": [
+    "Nightlife data unavailable - bars treated as 0"
+  ]
+}

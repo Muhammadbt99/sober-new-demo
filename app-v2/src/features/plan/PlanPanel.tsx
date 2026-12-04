@@ -758,8 +758,8 @@ function SegmentList({
               {segment.from_km !== undefined && segment.to_km !== undefined
                 ? `km ${segment.from_km.toFixed(1)}–${segment.to_km.toFixed(1)} · `
                 : `${formatDistance(segment.length_m / 1000)} · `}
-              {BUCKET_LABELS[segment.bucket]}
-              {!estimated && ` · ${formatPercent(segment.percentile, 0)} percentile`}
+              {segment.on_foot ? "on foot, not a road" : BUCKET_LABELS[segment.bucket]}
+              {!estimated && !segment.on_foot && ` · ${formatPercent(segment.percentile, 0)} percentile`}
               {segment.hospital_km !== undefined && segment.hospital_km >= farKm && (
                 <span className="segment-far"> · {segment.hospital_km.toFixed(0)} km to a hospital</span>
               )}
@@ -819,7 +819,7 @@ function SegmentDetail({
               : ""}
           </span>
           <strong style={{ color: BUCKET_COLORS[segment.bucket] }}>
-            {BUCKET_LABELS[segment.bucket]} exposure
+            {segment.on_foot ? "On foot: a pedestrian area, not a road" : `${BUCKET_LABELS[segment.bucket]} exposure`}
           </strong>
         </div>
         <button type="button" className="icon-button" onClick={onClose} aria-label="Close segment detail">

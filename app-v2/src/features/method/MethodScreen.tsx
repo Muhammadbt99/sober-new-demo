@@ -336,7 +336,11 @@ export function MethodScreen({
                 weather and nightlife, multiplied into a relative index. Those factors are
                 reasoned, not fitted, so it ranks places and routes; it does not count
                 crashes. Inside the NYC box but off the model’s cells (rivers, Newark) the
-                answer stays <code>rule_based_only</code> with no crash points.
+                answer stays <code>rule_based_only</code> with no crash points. Outside New
+                York a place for people on foot (a footpath, a square or a mosque courtyard)
+                with no road for cars within about 120 m is not scored at all: it is not a
+                road. When a route stops short of such a place, the walk is noted on the
+                route but has no score.
               </p>
             </div>
             <div>

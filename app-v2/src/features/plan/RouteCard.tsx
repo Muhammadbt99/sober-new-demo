@@ -10,12 +10,29 @@ function signed(value: number, digits: number): string {
   return `${value < 0 ? "−" : "+"}${Math.abs(value).toFixed(digits)}`;
 }
 
+/** A walk, rounded the way a person says it: "about 230 m". */
+function walkDistance(metres: number): string {
+  return metres >= 1000 ? `about ${(metres / 1000).toFixed(1)} km` : `about ${Math.round(metres / 10) * 10} m`;
+}
+
 /** What a route's tags mean, written out: they used to be hover tooltips. */
 function routeNotes(route: Route): string[] {
   const notes: string[] = [];
   if (route.exposure_compared === false) {
     notes.push(
       `Not ranked on safety: ${(Math.max(0, route.uncovered_length_m) / 1000).toFixed(1)} km of this route is outside the crash model's coverage, where no crashes are counted, so its exposure would look lower than it is.`,
+    );
+  }
+  // The trip starts or ends in a place for people on foot (a mosque courtyard,
+  // a square, a park): that part is walked, so it has no road score.
+  if (route.walk_from_origin_m) {
+    notes.push(
+      `Starts on foot: the first ${walkDistance(route.walk_from_origin_m)} are through a pedestrian area, not a road, so they have no score.`,
+    );
+  }
+  if (route.walk_to_destination_m) {
+    notes.push(
+      `Ends on foot: the last ${walkDistance(route.walk_to_destination_m)} to where you are going are through a pedestrian area, not a road, so they have no score.`,
     );
   }
   if (route.live_reroute) {

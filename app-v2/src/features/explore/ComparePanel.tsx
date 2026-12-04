@@ -17,7 +17,8 @@ function Side({
   safer: boolean;
 }) {
   const color = RISK_COLORS[place.risk_level];
-  const noRoad = place.coverage_reason === "no_road_here";
+  const pedestrian = place.coverage_reason === "pedestrian_area";
+  const noRoad = place.coverage_reason === "no_road_here" || pedestrian;
   return (
     <div className={cn("compare-side", safer && "is-safer")}>
       <div className="compare-side-head">
@@ -29,7 +30,11 @@ function Side({
       <div className="compare-score" style={noRoad ? undefined : { color }}>
         {noRoad ? "—" : Math.round(place.risk_score)}
       </div>
-      {noRoad ? <span className="section-note">No mapped road</span> : <RiskPill level={place.risk_level} />}
+      {noRoad ? (
+        <span className="section-note">{pedestrian ? "Pedestrian area, not a road" : "No mapped road"}</span>
+      ) : (
+        <RiskPill level={place.risk_level} />
+      )}
       <dl className="compare-facts">
         <div>
           <dt>Percentile</dt>
@@ -115,7 +120,9 @@ export function ComparePanel({
             <Side tag="B" place={data.location_b} safer={data.safer_location === "B"} />
           </div>
           <p className="compare-verdict">
-            {[data.location_a, data.location_b].some((place) => place.coverage_reason === "no_road_here")
+            {[data.location_a, data.location_b].some(
+              (place) => place.coverage_reason === "no_road_here" || place.coverage_reason === "pedestrian_area",
+            )
               ? ""
               : data.safer_location === "EQUAL"
               ? "Both places score the same."

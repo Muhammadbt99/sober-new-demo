@@ -1042,6 +1042,98 @@ def no_road_found(lat: float, lon: float) -> bool:
     return found == {} or bool(found and found.get("area_only"))
 
 
+#: OpenStreetMap ``highway`` values that carry no cars: ways for people on foot,
+#: on a bike or on a horse. A cycleway is in: the score is built for motor
+#: traffic (road class, routed speed, road deaths), and a cycle lane painted on
+#: a road is tagged on that road, so only separate cycle paths land here.
+WALK_ONLY_CLASSES = frozenset(
+    {"footway", "pedestrian", "path", "steps", "corridor", "cycleway", "bridleway", "elevator"}
+)
+#: A point this far or more from the nearest road a car can use is not on a road.
+#: A pavement, a crossing or a square beside a street sits well inside it, and so
+#: does a landmark's search point (the middle of a square or a station is often
+#: 50-100 m from its street). A large pedestrian precinct does not: the Kaaba is
+#: about 230 m from the nearest car road, the Prophet's Mosque about 160 m.
+PEDESTRIAN_CAR_ROAD_M = 120.0
+#: ...and a walkway must be this much nearer than that car road. Where both are
+#: the same road (empty land, a desert) the two distances are equal and the
+#: point keeps its old answer: that case is not a pedestrian area.
+PEDESTRIAN_WALKWAY_MARGIN_M = 50.0
+PEDESTRIAN_DEADLINE_S = 2.5
+#: OSRM ``nearest`` snaps a point to the closest way its profile may use and says
+#: how far that is, measured to the way itself (Photon measures to a way's middle).
+CAR_NEAREST_URLS = (
+    "https://router.project-osrm.org/nearest/v1/driving",
+    "https://routing.openstreetmap.de/routed-car/nearest/v1/driving",
+)
+FOOT_NEAREST_URLS = ("https://routing.openstreetmap.de/routed-foot/nearest/v1/driving",)
+_nearest_cache = TTLCache(24 * 3600, limit=20000)
+_pedestrian_cache = TTLCache(24 * 3600, limit=20000)
+
+
+def nearest_way_m(lat: float, lon: float, mode: str) -> float | None:
+    """Metres from a point to the nearest way a car (``"car"``) or a walker (``"foot"``) can use.
+
+    None when no server answered: a failed lookup proves nothing.
+    """
+    key = (mode, round(lat, 5), round(lon, 5))
+    cached = _nearest_cache.get(key)
+    if cached is not None:
+        return cached
+    for base in CAR_NEAREST_URLS if mode == "car" else FOOT_NEAREST_URLS:
+        try:
+            response = _http().get(f"{base}/{lon:.6f},{lat:.6f}", params={"number": 1}, timeout=TIMEOUT_S)
+            response.raise_for_status()
+            data = response.json()
+            waypoints = data.get("waypoints") or []
+            if data.get("code") != "Ok" or not waypoints:
+                continue
+            distance = float(waypoints[0]["distance"])
+        except Exception:  # noqa: BLE001 - optional data; try the next server
+            continue
+        _nearest_cache.put(key, distance)
+        return distance
+    return None
+
+
+def pedestrian_area(lat: float, lon: float) -> dict | None:
+    """``{"car_road_m", "walkway_m", "way", "name"}`` when a point is a pedestrian area, else None.
+
+    A pedestrian area is a place on foot with no road for cars near it: the
+    nearest car road is ``PEDESTRIAN_CAR_ROAD_M`` or more away and a walkway
+    is clearly nearer. Only asked when the finished road lookup (``road_at``)
+    found a walk-only way or no road at all; a car road, a bus stop or a failed
+    lookup keeps the point's usual answer, and so does any failed check here.
+    """
+    key = (round(lat, 4), round(lon, 4))
+    found = _road_cache.get(key)
+    if found is None:
+        return None  # no finished road lookup: no evidence either way
+    way = found.get("class") if found else None
+    if way is not None and way not in WALK_ONLY_CLASSES:
+        return None
+    verdict = _pedestrian_cache.get(key)
+    if verdict is not None:
+        return verdict or None
+    pool = ThreadPoolExecutor(max_workers=2)
+    car_future = pool.submit(nearest_way_m, lat, lon, "car")
+    foot_future = pool.submit(nearest_way_m, lat, lon, "foot")
+    done, _ = wait((car_future, foot_future), timeout=PEDESTRIAN_DEADLINE_S)
+    pool.shutdown(wait=False, cancel_futures=True)
+    car = car_future.result() if car_future in done else None
+    foot = foot_future.result() if foot_future in done else None
+    if car is None or foot is None:
+        return None  # not cached: the next request asks again
+    pedestrian = car >= PEDESTRIAN_CAR_ROAD_M and foot <= car - PEDESTRIAN_WALKWAY_MARGIN_M
+    verdict = (
+        {"car_road_m": round(car), "walkway_m": round(foot), "way": way, "name": (found or {}).get("name")}
+        if pedestrian
+        else {}
+    )
+    _pedestrian_cache.put(key, verdict)
+    return verdict or None
+
+
 def country_at(lat: float, lon: float) -> str | None:
     """ISO alpha-2 country code at a point, or None.
 

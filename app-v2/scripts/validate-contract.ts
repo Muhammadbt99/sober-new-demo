@@ -49,6 +49,11 @@ const SCHEMAS: Record<
   risk_times_square: { schema: RiskResponse, label: "RiskResponse" },
   risk_out_of_area: { schema: RiskResponse, label: "RiskResponse" },
   risk_context: { schema: RiskResponse, label: "RiskResponse" },
+  /** H-3: the Kaaba is a pedestrian area, not a road: no score, no band. */
+  risk_pedestrian: { schema: RiskResponse, label: "RiskResponse" },
+  risk_trend_pedestrian: { schema: RiskTrendResponse, label: "RiskTrendResponse" },
+  /** H-3: a car route that stops 227 m short of the Kaaba; the rest is on foot. */
+  safe_route_walk: { schema: SafeRouteResponse, label: "SafeRouteResponse" },
   heatmap: { schema: HeatmapResponse, label: "HeatmapResponse" },
   risk_trend: { schema: RiskTrendResponse, label: "RiskTrendResponse" },
   risk_compare: { schema: RiskCompareResponse, label: "RiskCompareResponse" },

@@ -97,7 +97,24 @@ RECOMMEND_CLOSE_CALL_POINTS = 3.0
 # because nothing was counted there (audit A-27: Jersey City to Times Square).
 # A route is ranked on exposure only if most of it is scored and its unscored
 # distance is close to the best-scored route's. Design choices, not findings.
-COMPARE_MIN_COVERED_SHARE = 0.5   # at least half of a route must be scored
+COMPARE_MIN_COVERED_SHARE = 0.5   # at least half of a route's road must be scored
+#: ``coverage_reason`` of a stretch through a pedestrian area (app.PEDESTRIAN_REASON):
+#: walked, not driven, so it is left out of a route's road distance altogether.
+PEDESTRIAN_REASON = "pedestrian_area"
+#: The score of a stretch walked through a pedestrian area: none.
+WALK_SCORE = {
+    "coverage": "rule_based_only",
+    "coverage_reason": PEDESTRIAN_REASON,
+    "expected_rate": None,
+    "expected_rate_per_km2_hour": None,
+    "percentile": None,
+    "risk_score": None,
+    "risk_level": "UNKNOWN",
+    "model_points": 0,
+    "nightlife_points": 0,
+    "reasons": ["On foot through a pedestrian area: not a road, so it has no score"],
+    "action": "Walk this part: there is no road for cars here.",
+}
 COMPARE_GAP_SHARE = 0.10          # unscored km may differ by 10% of the shorter route,
 COMPARE_GAP_MIN_KM = 1.0          # or by 1 km, whichever is larger
 
@@ -255,8 +272,13 @@ def score_geometry(
     if total_length_m <= 0:
         raise GeometryError("Route geometry has zero length")
 
+    # A scorer may know where the route is walked, not driven: a router that
+    # draws the trip on into a pedestrian area (TomTom into the Haram, H-3).
+    walked_at = getattr(score_at, "on_foot", None)
+
     # Group consecutive samples by cell. A route that leaves and re-enters a
-    # cell produces two segments, because the map should draw both.
+    # cell produces two segments, because the map should draw both. A walked
+    # piece of a cell is its own segment.
     runs: list[dict] = []
     current = None
     score_cache: dict[str, dict] = {}
@@ -267,9 +289,11 @@ def score_geometry(
         if segment_m <= 0:
             continue
         cell = cell_for(mid_lat, mid_lon)
-        if current is None or current["cell"] != cell:
+        walked = bool(walked_at is not None and walked_at(mid_lat, mid_lon))
+        if current is None or current["cell"] != cell or current["walked"] != walked:
             current = {
                 "cell": cell,
+                "walked": walked,
                 "start": [start[0], start[1]],
                 "end": [end[0], end[1]],
                 "length_m": 0.0,
@@ -289,22 +313,29 @@ def score_geometry(
     # A scorer may batch work for the whole route up front.
     prepare = getattr(score_at, "prepare", None)
     if prepare is not None:
-        prepare([(run["mid_lat"], run["mid_lon"]) for run in runs])
+        prepare([(run["mid_lat"], run["mid_lon"]) for run in runs if not run["walked"]])
 
     segments = []
     covered_length_m = 0.0
+    # On foot through a pedestrian area: not road, so neither scored nor unscored
+    # road. Left out of the coverage share, or a short walk at the end would make
+    # a route look partly unscored and could drop it from the safety ranking (C-1).
+    walk_length_m = 0.0
     risk_weighted: list[tuple[float, float]] = []
     percentile_weighted: list[tuple[float, float]] = []
     for run in runs:
-        score = score_cache.get(run["cell"])
+        score = WALK_SCORE if run["walked"] else score_cache.get(run["cell"])
         if score is None:
             score = score_at(run["mid_lat"], run["mid_lon"])
             score_cache[run["cell"]] = score
-        rate = score.get("expected_rate")
-        percentile = score.get("percentile")
+        on_foot = score.get("coverage_reason") == PEDESTRIAN_REASON
+        rate = None if on_foot else score.get("expected_rate")
+        percentile = None if on_foot else score.get("percentile")
         covered = rate is not None
         if covered:
             covered_length_m += run["length_m"]
+        if on_foot:
+            walk_length_m += run["length_m"]
         width_km = _cell_width_km(score)
         expected = (
             float(rate) * (run["length_m"] / 1000.0) / width_km if covered else 0.0
@@ -328,6 +359,9 @@ def score_geometry(
             "action": score.get("action"),
             "coverage": score.get("coverage"),
         }
+        if on_foot:
+            # No road here: no score and no risk band, only the distance on foot.
+            segment.update(risk_score=None, risk_level="UNKNOWN", on_foot=True)
         if score.get("danger_types") is not None:
             # What kind of crash is over-represented on this stretch now.
             segment["danger_types"] = score["danger_types"]
@@ -355,8 +389,9 @@ def score_geometry(
         if percentile_weighted
         else None
     )
+    road_length_m = total_length_m - walk_length_m
     coverage_ratio = (
-        covered_length_m / total_length_m if total_length_m > 0 else 0.0
+        covered_length_m / road_length_m if road_length_m > 0 else 0.0
     )
     # A scored stretch is either the crash model's or the global context
     # estimate's. A route scored only by the estimate is labelled as such.
@@ -418,7 +453,9 @@ def score_geometry(
         ),
         "coverage": coverage,
         "covered_length_m": round(covered_length_m, 1),
-        "uncovered_length_m": round(total_length_m - covered_length_m, 1),
+        "uncovered_length_m": round(road_length_m - covered_length_m, 1),
+        # Only when part of the route is on foot, so road-only trips keep their shape.
+        **({"walk_length_m": round(walk_length_m, 1)} if walk_length_m > 0 else {}),
         "highest_risk_segment": highest,
         "model_version": model_version,
         "data_quality": {
@@ -972,7 +1009,8 @@ def uncovered_km(route: dict) -> float:
 
 
 def _covered_share(route: dict) -> float:
-    km = float(route.get("distance_km") or 0.0)
+    """The scored share of a route's road; distance on foot is not road and does not count."""
+    km = float(route.get("distance_km") or 0.0) - float(route.get("walk_length_m") or 0.0) / 1000.0
     return 1.0 if km <= 0 else max(0.0, 1.0 - uncovered_km(route) / km)
 
 
@@ -1508,6 +1546,8 @@ def plan_departures(
         scores: dict[str, dict] = {}
         total = 0.0
         for segment in segments:
+            if segment.get("on_foot"):
+                continue  # walked, not driven: no score at any hour
             cell = segment["cell"]
             score = scores.get(cell)
             if score is None:

@@ -93,6 +93,10 @@ def offline_providers(monkeypatch, request):
     monkeypatch.setattr(_providers, "nightlife_count", lambda *args, **kwargs: None)
     monkeypatch.setattr(_providers, "nightlife_counts", lambda *args, **kwargs: None)
     monkeypatch.setattr(_providers, "nightlife_venues", lambda *args, **kwargs: None)
+    # The pedestrian-area check (H-3) asks OSRM how far the nearest car road and
+    # walkway are. Offline it gets no answer, which keeps every point's usual score.
+    monkeypatch.setattr(_providers, "nearest_way_m", lambda lat, lon, mode: None)
+    monkeypatch.setattr(_providers, "_pedestrian_cache", _providers.TTLCache(3600))
 
 
 @pytest.fixture
