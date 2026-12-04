@@ -699,3 +699,112 @@ def test_stops_to_send_keeps_the_nearest_police_and_hospital_past_ten_car_parks(
     distances = [stop["distance_m"] for stop in sent]
     assert distances == sorted(distances)
     assert sent[0] is by_distance[0]
+
+
+# ---------------------------------------------------------------------------
+# Review fixes of 2026-11-10: the limiter cannot be talked round, its refusal
+# is JSON, satellite tiles have a limit, and routing goes out over HTTPS.
+# ---------------------------------------------------------------------------
+GUIDANCE_REFUSED_FAST = "/safe_route/guidance?route=-1"  # 400 before any work
+
+
+@pytest.fixture
+def limited():
+    """A test client with the rate limiter switched on and its counters empty."""
+    if app_module is None:
+        pytest.skip("app.py is not importable")
+    limiter = app_module.limiter
+    limiter.enabled = True
+    limiter.reset()
+    try:
+        with app.test_client() as test_client:
+            yield test_client
+    finally:
+        limiter.enabled = False
+        limiter.reset()
+
+
+def test_a_rate_limit_refusal_is_json_the_app_can_read(limited):
+    for _ in range(30):
+        limited.get(GUIDANCE_REFUSED_FAST)
+    refused = limited.get(GUIDANCE_REFUSED_FAST)
+    assert refused.status_code == 429
+    assert refused.is_json
+    assert "Too many requests" in refused.get_json()["error"]
+
+
+def test_a_forwarded_for_header_does_not_buy_a_fresh_limit(limited):
+    # No proxy of ours is in front (TRUSTED_PROXY_HOPS is 0), so the header is
+    # whatever the caller typed and every request counts against one address.
+    assert app_module.TRUSTED_PROXY_HOPS == 0
+    codes = [
+        limited.get(GUIDANCE_REFUSED_FAST, headers={"X-Forwarded-For": f"10.9.8.{index}"}).status_code
+        for index in range(31)
+    ]
+    assert codes[-1] == 429
+
+
+def test_satellite_tiles_are_rate_limited(limited):
+    limit = int(app_module.SATELLITE_RATE_LIMIT.split("/", 1)[0])
+    # A tile outside the world is refused without a call to the provider.
+    codes = [limited.get("/tiles/satellite/3/8/0.jpg").status_code for _ in range(limit + 1)]
+    assert codes[0] == 404
+    assert codes[-1] == 429
+
+
+def test_a_full_tile_cache_drops_the_oldest_tile_not_all_of_them(monkeypatch):
+    import traffic
+
+    class Tile:
+        status_code = 200
+        content = b"jpeg"
+
+    monkeypatch.setenv("TOMTOM_API_KEY", "test-key")
+    monkeypatch.setattr(traffic, "MAX_CACHED_TILES", 3)
+    monkeypatch.setattr(traffic._tiles_http, "get", lambda *args, **kwargs: Tile())
+    traffic.reset()
+    try:
+        for x in range(4):
+            traffic.satellite_tile(10, x, 1)
+        assert list(traffic._tiles) == [(10, 1, 1), (10, 2, 1), (10, 3, 1)]
+    finally:
+        traffic.reset()
+
+
+def test_trip_coordinates_leave_over_https_by_default():
+    import routing
+
+    assert routing.DEFAULT_OSRM_BASE_URL.startswith("https://")
+    assert main_module.OSRM_BASE_URL.startswith("https://") or os.environ.get("OSRM_BASE_URL")
+
+
+def test_the_route_cache_is_bounded_by_count_not_only_by_age(monkeypatch):
+    monkeypatch.setattr(main_module, "MAX_CACHED_ROUTES", 3)
+    main_module.active_routes.clear()
+    try:
+        for index in range(5):
+            main_module.cache_route(f"trip-{index}", {"routes": {}, "last_updated": time.time()})
+        assert list(main_module.active_routes) == ["trip-2", "trip-3", "trip-4"]
+        # Asking about a trip again keeps it: it moves to the back of the line.
+        main_module.cache_route("trip-2", {"routes": {}, "last_updated": time.time()})
+        main_module.cache_route("trip-5", {"routes": {}, "last_updated": time.time()})
+        assert list(main_module.active_routes) == ["trip-4", "trip-2", "trip-5"]
+    finally:
+        main_module.active_routes.clear()
+
+
+def test_a_nominatim_call_gives_up_instead_of_queueing_behind_a_stuck_one(monkeypatch):
+    import providers
+
+    monkeypatch.setattr(providers, "NOMINATIM_QUEUE_S", 0.05)
+    monkeypatch.setattr(providers, "_http", lambda: pytest.fail("called while the line was full"))
+    assert providers._nominatim_gate.acquire(timeout=1)
+    try:
+        started = time.time()
+        assert providers._nominatim("search", {"q": "anywhere"}) is None
+        assert time.time() - started < 1.0
+    finally:
+        providers._nominatim_gate.release()
+    # The line is free again for the next caller.
+    assert providers._nominatim_gate.acquire(timeout=1)
+    providers._nominatim_gate.release()

@@ -27,7 +27,7 @@
 .checkin-notice p {
   margin: 3px 0 0;
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -55,7 +55,7 @@
 .checkin-note {
   margin: 0;
   color: var(--color-muted);
-  font-size: 11.5px;
+  font-size: 13px;
   line-height: 1.4;
 }
 
@@ -69,7 +69,7 @@
   display: block;
   margin-bottom: 5px;
   color: var(--color-ink);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .checkin-options {
@@ -84,7 +84,7 @@
   border-radius: 7px;
   background: transparent;
   color: var(--color-ink);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .checkin-options button.is-active {
@@ -98,7 +98,7 @@
   gap: 8px;
   min-height: 28px;
   color: var(--color-ink);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .danger-flag {
@@ -107,7 +107,7 @@
   border-radius: 3px;
   padding: 0 4px;
   color: #ff9147;
-  font-size: 9.5px;
+  font-size: 12px;
   white-space: nowrap;
 }
 
@@ -117,5 +117,5 @@
 
 .drive-checkin {
   color: #ffb27a;
-  font-size: 11.5px;
+  font-size: 13px;
 }

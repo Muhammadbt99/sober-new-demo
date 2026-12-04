@@ -279,3 +279,119 @@ class TestEndpoint:
     def test_bad_input_is_refused(self, client):
         assert client.get("/response_gap?lat=999&lon=2").status_code == 400
         assert client.get("/response_gap?lat=40.7&lon=-73.9&hour=99").status_code == 400
+
+
+# -- route_help: how far a route gets from help --------------------------------
+
+ONE_HOSPITAL = pd.DataFrame({"lat": [25.0], "lon": [55.0], "name": ["Test Hospital"], "emergency": ["yes"]})
+# 0.01 degree of latitude is about 1.11 km.
+KM_PER_HUNDREDTH = 1.112
+
+
+def stretch(lat, length_m=1000.0, percentile=50.0, from_km=0.0, street=None):
+    return {"midpoint": [lat, 55.0], "length_m": length_m, "percentile": percentile, "from_km": from_km, "street": street}
+
+
+def help_for(segments, region="uae"):
+    return response_gap.route_help(segments, lambda lat, lon: region, lambda key: ONE_HOSPITAL)
+
+
+class TestRouteHelp:
+    def test_every_stretch_gets_its_distance(self):
+        segments = [stretch(25.01), stretch(25.10)]
+        help_for(segments)
+        assert segments[0]["hospital_km"] == pytest.approx(KM_PER_HUNDREDTH, abs=0.1)
+        assert segments[1]["hospital_km"] == pytest.approx(10 * KM_PER_HUNDREDTH, abs=0.1)
+
+    def test_the_summary_adds_up(self):
+        segments = [
+            stretch(25.01, from_km=0.0),                        # 1.1 km away: near
+            stretch(25.10, percentile=90.0, from_km=1.0, street="E11"),  # 11 km away, high risk: a gap
+            stretch(25.08, percentile=40.0, from_km=2.0),       # 8.9 km away, calm: far only
+            stretch(25.02, from_km=3.0),                        # 2.2 km away: near
+        ]
+        result = help_for(segments)
+        assert result["available"] is True and result["coverage"] == 1.0
+        assert result["max_km"] == pytest.approx(11.1, abs=0.1)
+        assert result["max_at_km"] == 1.0 and result["max_street"] == "E11"
+        assert result["far_km"] == 2.0
+        assert result["gap_km"] == 1.0
+        assert result["longest_far_km"] == 2.0
+        assert result["far_threshold_km"] == FAR_KM and result["high_percentile"] == HIGH_PERCENTILE
+        assert "straight line" in result["note"]
+
+    def test_the_longest_run_resets_when_help_comes_close(self):
+        segments = [stretch(25.10), stretch(25.01), stretch(25.10), stretch(25.10), stretch(25.10)]
+        assert help_for(segments)["longest_far_km"] == 3.0
+
+    def test_a_city_route_is_never_far(self):
+        result = help_for([stretch(25.01), stretch(25.02)])
+        assert result["far_km"] == 0.0 and result["gap_km"] == 0.0 and result["longest_far_km"] == 0.0
+
+    def test_outside_the_hospital_lists_it_says_so(self):
+        segments = [stretch(48.85)]
+        result = response_gap.route_help(segments, lambda lat, lon: None, lambda key: ONE_HOSPITAL)
+        assert result == {"available": False, "reason": response_gap.NO_HOSPITAL_DATA}
+        assert "hospital_km" not in segments[0]
+
+    def test_a_trip_leaving_the_region_counts_only_what_is_known(self):
+        segments = [stretch(25.01), stretch(25.10)]
+        result = response_gap.route_help(
+            segments, lambda lat, lon: "uae" if lat < 25.05 else None, lambda key: ONE_HOSPITAL
+        )
+        assert result["coverage"] == 0.5 and result["far_km"] == 0.0
+        assert "hospital_km" not in segments[1]
+
+    def test_an_unknown_percentile_is_not_a_gap(self):
+        segments = [stretch(25.10, percentile=None)]
+        result = help_for(segments)
+        assert result["far_km"] == 1.0 and result["gap_km"] == 0.0
+
+
+class TestSafeRouteHelp:
+    @pytest.fixture
+    def client(self):
+        with app.test_client() as client:
+            yield client
+
+    def test_every_route_says_how_far_help_is(self, client, monkeypatch):
+        import app as app_module
+
+        def fake_routes(olat, olon, dlat, dlon):
+            return [
+                {
+                    "geometry": {"coordinates": [[-73.9900, 40.7500], [-73.9855, 40.7580], [-73.9800, 40.7650]]},
+                    "distance": 1800.0,
+                    "duration": 720.0,
+                },
+                {
+                    "geometry": {"coordinates": [[-73.9800, 40.7500], [-73.9750, 40.7580], [-73.9700, 40.7650]]},
+                    "distance": 2100.0,
+                    "duration": 840.0,
+                },
+            ], "fake"
+
+        monkeypatch.setattr(app_module, "get_routes", fake_routes)
+        monkeypatch.setattr(app_module, "get_cached_route", lambda route_id: None)
+        monkeypatch.setattr(app_module, "cache_route", lambda *args, **kwargs: None)
+        body = client.get("/safe_route?olat=40.7500&olon=-73.9900&dlat=40.7650&dlon=-73.9700&hour=22&day=5").get_json()
+        for route in body["routes"]:
+            help_ = route["help"]
+            # Midtown Manhattan: a hospital is never far.
+            assert help_["available"] is True and help_["coverage"] == 1.0
+            assert help_["max_km"] < FAR_KM and help_["gap_km"] == 0.0
+            assert max(segment["hospital_km"] for segment in route["segments"]) == help_["max_km"]
+
+    def test_outside_new_york_and_the_uae_it_says_so(self, client, monkeypatch):
+        import app as app_module
+
+        def fake_routes(olat, olon, dlat, dlon):
+            line = [[2.3400, 48.8500], [2.3500, 48.8560], [2.3600, 48.8600]]
+            return [{"geometry": {"coordinates": line}, "distance": 1800.0, "duration": 600.0}], "fake"
+
+        monkeypatch.setattr(app_module, "get_routes", fake_routes)
+        monkeypatch.setattr(app_module, "get_cached_route", lambda route_id: None)
+        monkeypatch.setattr(app_module, "cache_route", lambda *args, **kwargs: None)
+        body = client.get("/safe_route?olat=48.85&olon=2.34&dlat=48.86&dlon=2.36&hour=22&day=5").get_json()
+        assert all(route["help"]["available"] is False for route in body["routes"])
+        assert all("hospital_km" not in segment for route in body["routes"] for segment in route["segments"])

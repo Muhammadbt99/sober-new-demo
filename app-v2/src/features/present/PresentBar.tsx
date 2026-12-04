@@ -74,6 +74,9 @@ export function PresentBar({
     function onKey(event: KeyboardEvent) {
       const target = event.target as HTMLElement | null;
       if (target && /^(INPUT|TEXTAREA|SELECT)$/.test(target.tagName)) return;
+      // Space on a focused button presses that button; taking it here left
+      // every control on the page dead to the keyboard while presenting.
+      if (event.key === " " && target?.closest("button, a, summary")) return;
       if (event.key === "ArrowRight" || event.key === " ") {
         event.preventDefault();
         onStep(Math.min(PRESENT_STEPS.length - 1, step + 1));
@@ -108,7 +111,7 @@ export function PresentBar({
           disabled={step === 0}
           aria-label="Previous step"
         >
-          <ArrowLeft size={13} />
+          <ArrowLeft size={13} aria-hidden="true" />
         </button>
         <button
           type="button"
@@ -117,10 +120,10 @@ export function PresentBar({
           disabled={step === PRESENT_STEPS.length - 1}
           aria-label="Next step"
         >
-          <ArrowRight size={13} />
+          <ArrowRight size={13} aria-hidden="true" />
         </button>
         <button type="button" className="icon-button" onClick={onExit} aria-label="Exit present mode">
-          <X size={13} />
+          <X size={13} aria-hidden="true" />
         </button>
       </div>
       <div className="present-dots" aria-hidden="true">

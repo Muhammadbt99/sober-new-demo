@@ -11,6 +11,10 @@ suite wants to exercise those same code paths.
 import csv
 import os
 
+# The API warms every hour of the week for the UAE in the background at start-up:
+# minutes of CPU that would only slow the suite down.
+os.environ.setdefault("SOBER_WARM_WEEK", "0")
+
 BASE_DIR = os.path.dirname(os.path.abspath(__file__))
 CRASHES_PATH = os.path.join(BASE_DIR, "crashes.csv")
 

@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { useLocation, useNavigate, useSearchParams } from "react-router-dom";
 
 import type { Place, Point } from "@/lib/api";
@@ -187,6 +187,38 @@ function placeParam(
   };
 }
 
+/** Far past the longest trip's stretch count; only there to bound a typed link. */
+const MAX_SEGMENT_INDEX = 100_000;
+
+/** How often the page checks whether the hour has turned. */
+const CLOCK_CHECK_MS = 30_000;
+
+/** The hour and weekday (0 = Monday) on the device's clock. */
+export function clockSlot(now = new Date()): { hour: number; day: number } {
+  return { hour: now.getHours(), day: (now.getDay() + 6) % 7 };
+}
+
+/**
+ * The current hour and weekday, kept current while the page stays open.
+ *
+ * A link with no time in it means "now". Read once, "now" froze at the hour
+ * the page loaded: an hour later the trip was no longer the current hour, so
+ * it quietly became the same weekday next week, on forecast traffic.
+ */
+function useClockSlot(): { hour: number; day: number } {
+  const [slot, setSlot] = useState(() => clockSlot());
+  useEffect(() => {
+    const id = window.setInterval(() => {
+      const next = clockSlot();
+      setSlot((previous) =>
+        previous.hour === next.hour && previous.day === next.day ? previous : next,
+      );
+    }, CLOCK_CHECK_MS);
+    return () => window.clearInterval(id);
+  }, []);
+  return slot;
+}
+
 function panelFromPath(pathname: string): Panel {
   if (pathname.startsWith("/method")) return "method";
   if (pathname.startsWith("/plan")) return "plan";
@@ -197,6 +229,7 @@ export function useUrlState() {
   const [searchParams, setSearchParams] = useSearchParams();
   const location = useLocation();
   const navigate = useNavigate();
+  const clock = useClockSlot();
 
   const state = useMemo<UrlState>(() => {
     const panel = panelFromPath(location.pathname);
@@ -207,9 +240,10 @@ export function useUrlState() {
       // The default point is Times Square; name it so a fresh load says so.
       placeName:
         searchParams.get("pname") ?? (searchParams.has("lat") ? null : "Times Square"),
-      // No time in the link means now, so a new trip opens on live traffic.
-      hour: intParam(searchParams.get("hour"), new Date().getHours(), 0, 23),
-      day: intParam(searchParams.get("day"), (new Date().getDay() + 6) % 7, 0, 6),
+      // No time in the link means now, so a new trip opens on live traffic
+      // and stays on it when the hour turns.
+      hour: intParam(searchParams.get("hour"), clock.hour, 0, 23),
+      day: intParam(searchParams.get("day"), clock.day, 0, 6),
       cell: searchParams.get("cell"),
       scenario: searchParams.get("scenario"),
       origin: placeParam("o", searchParams),
@@ -218,8 +252,10 @@ export function useUrlState() {
       routeIndex: searchParams.has("route")
         ? intParam(searchParams.get("route"), 0, 0, 10)
         : null,
+      // A 2,000 km trip has thousands of stretches; a cap of 500 sent every
+      // later one to stretch 500.
       segmentIndex: searchParams.has("seg")
-        ? intParam(searchParams.get("seg"), 0, 0, 500)
+        ? intParam(searchParams.get("seg"), 0, 0, MAX_SEGMENT_INDEX)
         : null,
       present: searchParams.get("present") === "1",
       compare: pointParam(searchParams.get("cmp")),
@@ -230,7 +266,7 @@ export function useUrlState() {
         ? (searchParams.get("layer") as DangerLayer)
         : null,
     };
-  }, [location.pathname, searchParams]);
+  }, [location.pathname, searchParams, clock]);
 
   // React Router hands a functional `setSearchParams` the params captured at the
   // last render, so two updates in one event handler (select a route, then clear
@@ -256,6 +292,25 @@ export function useUrlState() {
       setSearchParams(next, { replace: true });
     },
     [setSearchParams],
+  );
+
+  /**
+   * Set the time on the dock, pinning the hour and the day together.
+   *
+   * The current hour today is stored as "now" (no time in the link), so it
+   * keeps following the clock; any other time is written out and stays put.
+   */
+  const setTime = useCallback(
+    (
+      hour: number,
+      day: number,
+      patch: Partial<Record<string, string | number | boolean | null | undefined>> = {},
+    ) => {
+      const now = clockSlot();
+      const current = hour === now.hour && day === now.day;
+      update({ ...patch, hour: current ? null : hour, day: current ? null : day });
+    },
+    [update],
   );
 
   const goTo = useCallback(
@@ -384,6 +439,7 @@ export function useUrlState() {
   return {
     state,
     update,
+    setTime,
     swapEndpoints,
     goTo,
     setPanel,

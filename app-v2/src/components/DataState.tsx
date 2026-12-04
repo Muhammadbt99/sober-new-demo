@@ -1,30 +1,26 @@
 import type { ReactNode } from "react";
 import { AlertTriangle, RefreshCw } from "lucide-react";
 
-import { ApiError, ContractError, NetworkError } from "@/lib/api";
+import { errorDetail, errorMessage } from "@/lib/error-text";
 import { cn } from "@/lib/utils";
-
-export function errorMessage(error: unknown): string {
-  if (error instanceof ApiError) return error.message;
-  if (error instanceof NetworkError) {
-    return "The API is not reachable. Start the Flask server on port 5000.";
-  }
-  if (error instanceof ContractError) {
-    return "The API returned a shape this build does not understand.";
-  }
-  if (error instanceof Error) return error.message;
-  return "Something went wrong.";
-}
 
 export function LoadingBlock({
   lines = 3,
   className,
+  decorative = false,
 }: {
   lines?: number;
   className?: string;
+  /** Inside something that already says it is loading (a button), stay silent. */
+  decorative?: boolean;
 }) {
   return (
-    <div className={cn("loading-block", className)} aria-label="Loading" aria-busy="true">
+    <div
+      className={cn("loading-block", className)}
+      {...(decorative
+        ? { "aria-hidden": true }
+        : { role: "status", "aria-label": "Loading" })}
+    >
       {Array.from({ length: lines }).map((_, index) => (
         <span key={index} style={{ width: `${88 - index * 13}%` }} />
       ))}
@@ -43,16 +39,23 @@ export function ErrorBlock({
   title?: string;
   className?: string;
 }) {
+  const detail = errorDetail(error);
   return (
     <div className={cn("state-block", className)} role="alert">
-      <AlertTriangle size={16} className="text-[var(--color-caution)]" />
-      <div>
+      <AlertTriangle size={16} className="text-[var(--color-caution)]" aria-hidden="true" />
+      <div className="state-block-text">
         <strong>{title}</strong>
         <p>{errorMessage(error)}</p>
+        {detail && (
+          <details className="state-details">
+            <summary>Technical details</summary>
+            <code>{detail}</code>
+          </details>
+        )}
       </div>
       {onRetry && (
         <button type="button" className="ghost-button state-retry" onClick={onRetry}>
-          <RefreshCw size={12} />
+          <RefreshCw size={12} aria-hidden="true" />
           Retry
         </button>
       )}
@@ -71,7 +74,7 @@ export function Notice({
 }) {
   return (
     <div className={cn("notice", `notice-${tone}`, className)} role={tone === "bad" ? "alert" : "status"}>
-      <AlertTriangle size={13} />
+      <AlertTriangle size={13} aria-hidden="true" />
       <span>{children}</span>
     </div>
   );

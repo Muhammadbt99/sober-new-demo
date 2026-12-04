@@ -1,4 +1,4 @@
-import { useEffect, useId, useRef, useState, type KeyboardEvent } from "react";
+import { useEffect, useId, useRef, useState, type FocusEvent, type KeyboardEvent } from "react";
 import { LoaderCircle, LocateFixed, MapPin, Search, X } from "lucide-react";
 
 import { searchPlaces, type Place } from "@/lib/api";
@@ -9,6 +9,11 @@ type PlaceSearchProps = {
   placeholder: string;
   value: Place | null;
   onSelect: (place: Place | null) => void;
+  /**
+   * True while the field holds typed text that is not the chosen place. The
+   * planner uses it to stop a trip being run for a place nobody can see.
+   */
+  onDirtyChange?: (dirty: boolean) => void;
 };
 
 /** A browser refusal in words a driver can act on. */
@@ -22,18 +27,43 @@ function locationProblem(error: GeolocationPositionError): string {
   return "This device could not find its location. Type a place instead.";
 }
 
-export function PlaceSearch({ id, label, placeholder, value, onSelect }: PlaceSearchProps) {
+export function PlaceSearch({
+  id,
+  label,
+  placeholder,
+  value,
+  onSelect,
+  onDirtyChange,
+}: PlaceSearchProps) {
   const [text, setText] = useState(value?.name ?? "");
   const [results, setResults] = useState<Place[]>([]);
   const [open, setOpen] = useState(false);
   const [queryActive, setQueryActive] = useState(false);
   const [active, setActive] = useState(0);
   const [loading, setLoading] = useState(false);
+  /** The text on screen has been searched, so "nothing found" can be said. */
+  const [searched, setSearched] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [locating, setLocating] = useState(false);
   const [locationError, setLocationError] = useState<string | null>(null);
   const wrapperRef = useRef<HTMLDivElement | null>(null);
+  /** Enter was pressed before the results arrived: take the first when they do. */
+  const takeFirstRef = useRef(false);
   const listId = useId();
+  const hintId = useId();
+
+  // The field shows what was typed, the trip uses what was chosen. While the
+  // two differ the typed text is not a place yet.
+  const typed = text.trim();
+  const dirty = typed !== "" && typed !== (value?.name ?? "");
+  const dirtyChangeRef = useRef(onDirtyChange);
+  useEffect(() => {
+    dirtyChangeRef.current = onDirtyChange;
+  });
+  useEffect(() => {
+    dirtyChangeRef.current?.(dirty);
+    return () => dirtyChangeRef.current?.(false);
+  }, [dirty]);
 
   useEffect(() => {
     // A scenario or swatch can replace the value without the user touching
@@ -42,9 +72,23 @@ export function PlaceSearch({ id, label, placeholder, value, onSelect }: PlaceSe
     setResults([]);
     setOpen(false);
     setQueryActive(false);
+    setSearched(false);
     setError(null);
     setLoading(false);
+    takeFirstRef.current = false;
   }, [value?.id, value?.name]);
+
+  function choose(place: Place) {
+    takeFirstRef.current = false;
+    setText(place.name);
+    setOpen(false);
+    setQueryActive(false);
+    onSelect(place);
+  }
+  const chooseRef = useRef(choose);
+  useEffect(() => {
+    chooseRef.current = choose;
+  });
 
   useEffect(() => {
     const query = text.trim();
@@ -64,14 +108,25 @@ export function PlaceSearch({ id, label, placeholder, value, onSelect }: PlaceSe
       setError(null);
       searchPlaces(query, controller.signal)
         .then((places) => {
+          setSearched(true);
+          if (takeFirstRef.current && places[0]) {
+            chooseRef.current(places[0]);
+            return;
+          }
+          takeFirstRef.current = false;
           setResults(places);
           setActive(0);
           setOpen(true);
         })
         .catch((caught: unknown) => {
           if (caught instanceof DOMException && caught.name === "AbortError") return;
+          takeFirstRef.current = false;
           setResults([]);
-          setError(caught instanceof Error ? caught.message : "Place search unavailable");
+          setError(
+            caught instanceof Error && caught.message
+              ? "Place search is not answering right now. Try again in a moment."
+              : "Place search is unavailable",
+          );
         })
         .finally(() => setLoading(false));
     }, 350);
@@ -81,22 +136,22 @@ export function PlaceSearch({ id, label, placeholder, value, onSelect }: PlaceSe
     };
   }, [queryActive, text]);
 
+  function close() {
+    setOpen(false);
+    setQueryActive(false);
+  }
+
   useEffect(() => {
     function onPointerDown(event: MouseEvent) {
-      if (!wrapperRef.current?.contains(event.target as Node)) {
-        setOpen(false);
-        setQueryActive(false);
-      }
+      if (!wrapperRef.current?.contains(event.target as Node)) close();
     }
     document.addEventListener("mousedown", onPointerDown);
     return () => document.removeEventListener("mousedown", onPointerDown);
   }, []);
 
-  function choose(place: Place) {
-    setText(place.name);
-    setOpen(false);
-    setQueryActive(false);
-    onSelect(place);
+  /** Tabbing away closes the list too; a mouse press outside already did. */
+  function onBlur(event: FocusEvent<HTMLDivElement>) {
+    if (!wrapperRef.current?.contains(event.relatedTarget as Node | null)) close();
   }
 
   function locateMe() {
@@ -136,16 +191,40 @@ export function PlaceSearch({ id, label, placeholder, value, onSelect }: PlaceSe
     } else if (event.key === "ArrowUp") {
       event.preventDefault();
       setActive((current) => Math.max(0, current - 1));
-    } else if (event.key === "Enter" && open && results[active]) {
-      event.preventDefault();
-      choose(results[active]!);
+    } else if (event.key === "Enter") {
+      if (open && results[active]) {
+        event.preventDefault();
+        choose(results[active]!);
+      } else if (dirty) {
+        // Typed but not chosen. Submitting now would run the trip for the
+        // place that was here before, so Enter takes the best match instead.
+        event.preventDefault();
+        if (results[0] && !loading) choose(results[0]);
+        else if (typed.length >= 2) {
+          takeFirstRef.current = true;
+          setQueryActive(true);
+        }
+      }
     } else if (event.key === "Escape") {
       setOpen(false);
     }
   }
 
+  const listOpen = open && (results.length > 0 || Boolean(error));
+  const nothingFound = dirty && searched && !loading && !error && results.length === 0;
+  const unresolved = dirty && !listOpen && !loading;
+  const status = loading
+    ? "Searching"
+    : error
+      ? error
+      : listOpen
+        ? `${results.length} place${results.length === 1 ? "" : "s"} found. Use the arrow keys to choose.`
+        : nothingFound
+          ? "No place found"
+          : "";
+
   return (
-    <div className="field place-search" ref={wrapperRef}>
+    <div className="field place-search" ref={wrapperRef} onBlur={onBlur}>
       <label htmlFor={id}>{label}</label>
       <div className="place-input-wrap">
         <MapPin size={13} className="place-input-icon" aria-hidden="true" />
@@ -157,12 +236,24 @@ export function PlaceSearch({ id, label, placeholder, value, onSelect }: PlaceSe
           autoComplete="off"
           spellCheck={false}
           role="combobox"
-          aria-expanded={open}
-          aria-controls={listId}
+          aria-expanded={listOpen}
+          aria-controls={listOpen ? listId : undefined}
           aria-autocomplete="list"
-          aria-activedescendant={open && results[active] ? `${listId}-${active}` : undefined}
+          aria-activedescendant={listOpen && results[active] ? `${listId}-${active}` : undefined}
+          aria-invalid={unresolved || undefined}
+          aria-describedby={unresolved ? hintId : undefined}
           onChange={(event) => {
-            setText(event.target.value);
+            const next = event.target.value;
+            setText(next);
+            setSearched(false);
+            takeFirstRef.current = false;
+            if (next.trim() === "" && value) {
+              // Emptied by hand: the same as the clear button.
+              setResults([]);
+              close();
+              onSelect(null);
+              return;
+            }
             setQueryActive(true);
             setOpen(true);
           }}
@@ -173,24 +264,19 @@ export function PlaceSearch({ id, label, placeholder, value, onSelect }: PlaceSe
           onKeyDown={onKeyDown}
         />
         {loading && (
-          <LoaderCircle
-            size={13}
-            className="place-input-spinner animate-spin"
-            aria-label="Searching"
-          />
+          <LoaderCircle size={13} className="place-input-spinner animate-spin" aria-hidden="true" />
         )}
         <button
           type="button"
           className="place-locate"
           aria-label={`Use current location for ${label}`}
-          title="Use my current location"
           disabled={locating}
           onClick={locateMe}
         >
           {locating ? (
-            <LoaderCircle size={13} className="animate-spin" aria-hidden="true" />
+            <LoaderCircle size={14} className="animate-spin" aria-hidden="true" />
           ) : (
-            <LocateFixed size={13} aria-hidden="true" />
+            <LocateFixed size={14} aria-hidden="true" />
           )}
         </button>
         {!loading && text && (
@@ -201,36 +287,45 @@ export function PlaceSearch({ id, label, placeholder, value, onSelect }: PlaceSe
             onClick={() => {
               setText("");
               setResults([]);
-              setOpen(false);
-              setQueryActive(false);
+              setSearched(false);
+              close();
               onSelect(null);
             }}
           >
-            <X size={12} />
+            <X size={13} aria-hidden="true" />
           </button>
         )}
       </div>
 
-      {open && (results.length > 0 || error) && (
-        <div className="search-popover" role="listbox" id={listId}>
+      {/* Said aloud as it changes; the list itself is announced through the input. */}
+      <span className="sr-only" role="status">
+        {status}
+      </span>
+
+      {listOpen && (
+        <div className="search-popover">
           {error && <div className="search-error">{error}</div>}
-          {results.map((place, index) => (
-            <button
-              key={place.id}
-              id={`${listId}-${index}`}
-              type="button"
-              role="option"
-              aria-selected={index === active}
-              className="search-option"
-              data-active={index === active}
-              onMouseDown={(event) => event.preventDefault()}
-              onMouseEnter={() => setActive(index)}
-              onClick={() => choose(place)}
-            >
-              <strong>{place.name}</strong>
-              <span>{place.detail}</span>
-            </button>
-          ))}
+          <div role="listbox" id={listId} aria-label={`${label} suggestions`}>
+            {results.map((place, index) => (
+              <button
+                key={place.id}
+                id={`${listId}-${index}`}
+                type="button"
+                role="option"
+                // Focus stays in the input; the list is driven from there.
+                tabIndex={-1}
+                aria-selected={index === active}
+                className="search-option"
+                data-active={index === active}
+                onMouseDown={(event) => event.preventDefault()}
+                onMouseEnter={() => setActive(index)}
+                onClick={() => choose(place)}
+              >
+                <strong>{place.name}</strong>
+                <span>{place.detail}</span>
+              </button>
+            ))}
+          </div>
           <div className="search-attribution">Search by OpenStreetMap / Nominatim</div>
         </div>
       )}
@@ -241,9 +336,19 @@ export function PlaceSearch({ id, label, placeholder, value, onSelect }: PlaceSe
         </span>
       )}
 
+      {unresolved && (
+        <span className="place-unresolved" id={hintId}>
+          {nothingFound
+            ? "No place found for that. Try a street, a landmark or a city."
+            : value
+              ? `Still set to ${value.name}. Pick a place from the list to change it, or press Enter for the best match.`
+              : "Pick a place from the list, or press Enter for the best match."}
+        </span>
+      )}
+
       {!text && (
         <span className="place-hint">
-          <Search size={10} />
+          <Search size={10} aria-hidden="true" />
           Type a place, address or intersection
         </span>
       )}

@@ -80,6 +80,25 @@ SLIM_FIELDS = (
 RECOMMEND_MIN_CUT_PERCENT = 5.0
 RECOMMEND_CUT_PER_EXTRA_MINUTE = 1.0
 RECOMMEND_MAX_EXTRA_TIME = 0.30
+# A slower route that meets the rule above by less than this many percentage
+# points, or misses it by less, is a close call: live weather and traffic move
+# a trip's numbers by about that much between loads, so a hard line flipped the
+# advice for the same trip (audit H-1: Times Square to Brooklyn cut risk by
+# 4.7% to 6.4% for 2 more minutes over a day's loads, right on the 5% line).
+# A close call keeps the fastest as the default and says the other is as fair a
+# choice. A design choice, not a finding. Kept under 3.5 so the rule's own
+# reference cases stay clear: 8.7% for 1.2 minutes is worth it (3.7 over) and
+# 1.5% for half a minute is not (3.5 under).
+RECOMMEND_CLOSE_CALL_POINTS = 3.0
+
+# Comparing routes fairly. Distance outside the crash model's coverage adds no
+# crash exposure, so a road that runs mostly off the model looked "safest" only
+# because nothing was counted there (audit A-27: Jersey City to Times Square).
+# A route is ranked on exposure only if most of it is scored and its unscored
+# distance is close to the best-scored route's. Design choices, not findings.
+COMPARE_MIN_COVERED_SHARE = 0.5   # at least half of a route must be scored
+COMPARE_GAP_SHARE = 0.10          # unscored km may differ by 10% of the shorter route,
+COMPARE_GAP_MIN_KM = 1.0          # or by 1 km, whichever is larger
 
 # The departure planner. The crash model changes by the hour, so slots are whole
 # hours: finer ones would be false precision.
@@ -586,6 +605,27 @@ def route_overlap(
     return float(np.mean(np.isfinite(nearest)))
 
 
+def same_road(
+    geometry_a: Sequence[Point],
+    geometry_b: Sequence[Point],
+    max_overlap: float = VIA_MAX_OVERLAP,
+) -> bool:
+    """True when two routes are one road to drive, however their points are spaced.
+
+    ``geometries_similar`` matches points by index, so the same road from two
+    providers (OSRM and TomTom space their points differently) looks different
+    to it. Here each route must run along the other for ``max_overlap`` of its
+    length. Both ways round: a direct road lies wholly along a route that adds
+    a long loop to it, yet the two are different drives.
+    """
+    if geometries_similar(geometry_a, geometry_b):
+        return True
+    return (
+        route_overlap(geometry_a, geometry_b) >= max_overlap
+        and route_overlap(geometry_b, geometry_a) >= max_overlap
+    )
+
+
 def has_backtrack(
     points: Sequence[Point],
     tolerance_m: float = VIA_BACKTRACK_M,
@@ -788,6 +828,38 @@ def annotate_segments(exposure: dict, raw: dict | None) -> None:
         segment["street"] = street
 
 
+def name_from_guidance(segments: list[dict], streets: Sequence[Sequence], length_m: float) -> int:
+    """Name a route's stretches from English turn instructions; returns how many.
+
+    ``streets`` is ``[[offset_m, name], ...]`` along a version of the same road
+    ``length_m`` long, so offsets are stretched to fit. A stretch takes the road
+    entered at the last instruction before its middle. A stretch with no name
+    there keeps the one it had: the instructions only replace, never erase.
+    """
+    total = sum(float(segment.get("length_m") or 0.0) for segment in segments)
+    if not streets or total <= 0 or length_m <= 0:
+        return 0
+    scale = total / float(length_m)
+    marks = sorted((float(offset) * scale, str(name)) for offset, name in streets if name)
+    if not marks:
+        return 0
+    named = 0
+    position = 0.0
+    for segment in segments:
+        middle = position + float(segment.get("length_m") or 0.0) / 2.0
+        position += float(segment.get("length_m") or 0.0)
+        name = None
+        for offset, street in marks:
+            if offset > middle:
+                break
+            name = street
+        # Before the first instruction that names a road: that first road.
+        name = name or marks[0][1]
+        segment["street"] = name
+        named += 1
+    return named
+
+
 def _score_raw_route(
     raw: dict,
     score_factory: ScoreFactory,
@@ -859,8 +931,14 @@ def slim_long_trip(routes: list[dict]) -> list[dict]:
     """
     if not routes or max(route["distance_km"] for route in routes) <= LONG_TRIP_KM:
         return routes
-    pick = routes[choose_recommended(routes)]
-    kept = [route for route in routes if route is pick or route.get("is_fastest") or route.get("is_safest")]
+    pick_index, close_index = weigh_routes(routes)
+    pick = routes[pick_index]
+    close = routes[close_index] if close_index is not None else None
+    kept = [
+        route
+        for route in routes
+        if route is pick or route is close or route.get("is_fastest") or route.get("is_safest")
+    ]
     for route in kept:
         for segment in route.get("segments", []):
             if segment.get("risk_level") not in ("HIGH", "CRITICAL"):
@@ -871,54 +949,149 @@ def slim_long_trip(routes: list[dict]) -> list[dict]:
     return kept
 
 
+def uncovered_km(route: dict) -> float:
+    """Kilometres of a route the crash model could not score (no crashes counted)."""
+    return max(0.0, float(route.get("uncovered_length_m") or 0.0)) / 1000.0
+
+
+def _covered_share(route: dict) -> float:
+    km = float(route.get("distance_km") or 0.0)
+    return 1.0 if km <= 0 else max(0.0, 1.0 - uncovered_km(route) / km)
+
+
+def mark_compared(routes: Sequence[dict]) -> None:
+    """Set ``exposure_compared``: whether a route's crash exposure can be ranked.
+
+    Unscored distance counts as zero exposure, so routes are only ranked against
+    each other when about the same distance of each is scored. The anchor is the
+    best-scored route of those at least half scored; a route whose unscored
+    distance is well above the anchor's is left out of the ranking. If no route
+    is half scored, none is ranked and no route is called safer.
+    """
+    eligible = [route for route in routes if _covered_share(route) >= COMPARE_MIN_COVERED_SHARE]
+    anchor = min(eligible, key=uncovered_km) if eligible else None
+    for route in routes:
+        if anchor is None or not any(route is item for item in eligible):
+            route["exposure_compared"] = False
+            continue
+        shorter_km = min(float(route.get("distance_km") or 0.0), float(anchor.get("distance_km") or 0.0))
+        allowed = max(COMPARE_GAP_MIN_KM, COMPARE_GAP_SHARE * shorter_km)
+        route["exposure_compared"] = uncovered_km(route) - uncovered_km(anchor) <= allowed
+
+
+def recommendation_slack(route: dict, fastest: dict) -> float:
+    """How far a slower route clears the recommendation rule, in percentage points.
+
+    Positive: it cuts risk by more than the rule asks (at least
+    ``RECOMMEND_MIN_CUT_PERCENT``, and ``RECOMMEND_CUT_PER_EXTRA_MINUTE`` for
+    each extra minute) and is that far inside the time cap
+    (``RECOMMEND_MAX_EXTRA_TIME`` of the fastest route's time). Negative: it
+    misses by that much. The smaller of the two margins counts.
+    """
+    base = fastest["expected_crashes_total"]
+    fastest_min = fastest["duration_min"]
+    cut = (base - route["expected_crashes_total"]) / base * 100.0
+    extra = route["duration_min"] - fastest_min
+    required = max(RECOMMEND_MIN_CUT_PERCENT, extra * RECOMMEND_CUT_PER_EXTRA_MINUTE)
+    cap_room = (RECOMMEND_MAX_EXTRA_TIME * fastest_min - extra) / fastest_min * 100.0
+    return min(cut - required, cap_room)
+
+
+def weigh_routes(routes: Sequence[dict]) -> tuple[int, int | None]:
+    """The route worth driving, and a slower one that is a close call with it.
+
+    Returns ``(recommended index, close-call index or None)``. The fastest is
+    recommended unless a slower route clearly earns it: one that clears the
+    rule by ``RECOMMEND_CLOSE_CALL_POINTS`` or more (``recommendation_slack``).
+    Of those, the lowest risk wins and there is no close call. When none does,
+    but one misses or meets the rule by less than that, the fastest stays the
+    default and the lowest-risk such route is the close call.
+
+    Small changes in live weather or traffic can no longer swing the advice
+    from "take the fastest" to "take the safer road": those two confident
+    answers are at least twice the band apart. Crossing the band's top edge
+    still moves the pick, but from a close call to a clear one.
+
+    Only routes whose exposure can be compared (``exposure_compared``) take
+    part: if the fastest route cannot be compared, no cut against it can be
+    measured, it stays and nothing is a close call.
+    """
+    timed = [route for route in routes if route.get("duration_min")]
+    if not timed:
+        return 0, None
+    index = list(routes).index
+    # Equal times: the lower risk is the better fastest route.
+    fastest = min(timed, key=lambda route: (route["duration_min"], route["expected_crashes_total"]))
+    if fastest["expected_crashes_total"] <= 0 or not fastest.get("exposure_compared", True):
+        return index(fastest), None
+
+    slack = {
+        id(route): recommendation_slack(route, fastest)
+        for route in timed
+        if route is not fastest and route.get("exposure_compared", True)
+    }
+    others = [route for route in timed if id(route) in slack]
+
+    def lowest(items: list[dict]) -> dict:
+        return min(items, key=lambda route: route["expected_crashes_total"])
+
+    clear = [route for route in others if slack[id(route)] >= RECOMMEND_CLOSE_CALL_POINTS]
+    if clear:
+        return index(lowest(clear)), None
+    close = [route for route in others if slack[id(route)] > -RECOMMEND_CLOSE_CALL_POINTS]
+    return index(fastest), (index(lowest(close)) if close else None)
+
+
 def choose_recommended(routes: Sequence[dict]) -> int:
     """The index of the route worth driving: the fastest, unless a slower one earns it.
 
     A slower route must cut risk by enough, buy enough risk per extra minute, and
-    not be far longer. Of those that do, the lowest risk wins.
+    not be far longer, each by a clear margin (see ``weigh_routes``). Of those
+    that do, the lowest risk wins.
     """
-    timed = [route for route in routes if route.get("duration_min")]
-    if not timed:
-        return 0
-    # Equal times: the lower risk is the better fastest route.
-    fastest = min(timed, key=lambda route: (route["duration_min"], route["expected_crashes_total"]))
-    base = fastest["expected_crashes_total"]
-    if base <= 0:
-        return list(routes).index(fastest)
-
-    def worth_it(route: dict) -> bool:
-        cut = (base - route["expected_crashes_total"]) / base * 100.0
-        extra = route["duration_min"] - fastest["duration_min"]
-        return (
-            cut >= RECOMMEND_MIN_CUT_PERCENT
-            and cut >= extra * RECOMMEND_CUT_PER_EXTRA_MINUTE
-            and extra <= fastest["duration_min"] * RECOMMEND_MAX_EXTRA_TIME
-        )
-
-    choices = [route for route in timed if route is not fastest and worth_it(route)]
-    chosen = min(choices, key=lambda route: route["expected_crashes_total"]) if choices else fastest
-    return list(routes).index(chosen)
+    return weigh_routes(routes)[0]
 
 
 def tag_routes(routes: list[dict]) -> None:
     """Name the safest, fastest and balanced routes, and sort by risk.
 
     Run again whenever durations change: traffic can make another route fastest.
+
+    Only routes whose exposure can be compared (see ``mark_compared``) can be
+    the safest or the balanced one. They are listed first, lowest exposure
+    first; the routes left out of the ranking follow, quickest first. If none
+    can be compared, no route is the safest and the quickest leads the list.
     """
     if not routes:
         return
-    max_exposure = max(route["expected_crashes_total"] for route in routes)
+    # Mostly unscored roads are not ranked: their exposure counts too little (A-27).
+    mark_compared(routes)
+    ranked = [route for route in routes if route["exposure_compared"]]
+    max_exposure = max((route["expected_crashes_total"] for route in ranked), default=0.0)
     max_duration = max(route["duration_min"] or 0 for route in routes) or 1.0
-    for route in routes:
+    for route in ranked:
         exposure_part = (
             route["expected_crashes_total"] / max_exposure if max_exposure > 0 else 0.0
         )
         time_part = (route["duration_min"] or 0) / max_duration
         route["_composite"] = exposure_part * 0.6 + time_part * 0.4
 
-    safest = min(routes, key=lambda route: route["expected_crashes_total"])
-    fastest = min(routes, key=lambda route: route["duration_min"] or float("inf"))
-    balanced = min(routes, key=lambda route: route["_composite"])
+    # "Safest" and "balanced" compare a route with others: one ranked route
+    # among roads that cannot be ranked is neither. A trip with a single road
+    # keeps its old labels.
+    if len(ranked) < 2 and len(routes) > 1:
+        ranked_for_labels = []
+    else:
+        ranked_for_labels = ranked
+    safest = min(ranked_for_labels, key=lambda route: route["expected_crashes_total"], default=None)
+    # Equal times go to the lower risk, as in ``choose_recommended``. Decided
+    # differently, the recommendation was "worth 0 more minutes" than a
+    # "fastest" route it tied with.
+    fastest = min(
+        routes,
+        key=lambda route: (route["duration_min"] or float("inf"), route["expected_crashes_total"]),
+    )
+    balanced = min(ranked_for_labels, key=lambda route: route["_composite"], default=None)
     for route in routes:
         route["is_safest"] = route is safest
         route["is_fastest"] = route is fastest
@@ -935,7 +1108,11 @@ def tag_routes(routes: list[dict]) -> None:
             route["route_type"] = "alternative"
         route.pop("_composite", None)
 
-    routes.sort(key=lambda route: (route["expected_crashes_total"], route["duration_min"] or 0))
+    routes.sort(
+        key=lambda route: (0, route["expected_crashes_total"], route["duration_min"] or 0)
+        if route["exposure_compared"]
+        else (1, route["duration_min"] or float("inf"), route["expected_crashes_total"])
+    )
     for index, route in enumerate(routes, start=1):
         route["rank"] = index
 
@@ -998,7 +1175,9 @@ def plan_routes(
             {
                 **exposure,
                 "synthetic": False,
-                "provider": provider_source,
+                # A traffic reroute is TomTom's road, not the router's that
+                # happened to answer beside it.
+                "provider": "tomtom" if raw.get("live_reroute") else provider_source,
                 "provider_distance_km": round((raw.get("distance") or 0) / 1000.0, 2),
                 **({"live_reroute": True} if raw.get("live_reroute") else {}),
             }
@@ -1007,12 +1186,11 @@ def plan_routes(
     if not scored:
         raise GeometryError("No provider route had usable geometry")
 
+    # Earlier routes win: the routers' own come first and carry street names,
+    # and a TomTom copy of one of them would only repeat it.
     distinct: list[dict] = []
     for route in scored:
-        if any(
-            geometries_similar(route["geometry"], other["geometry"])
-            for other in distinct
-        ):
+        if any(same_road(route["geometry"], other["geometry"]) for other in distinct):
             warnings.append("A duplicate provider geometry was dropped")
             continue
         distinct.append(route)

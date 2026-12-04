@@ -14,6 +14,7 @@ export function Disclosure({
   icon,
   meta,
   defaultOpen = false,
+  openKey,
   onOpenChange,
   children,
   className,
@@ -23,12 +24,24 @@ export function Disclosure({
   /** A short summary shown on the closed header. */
   meta?: ReactNode;
   defaultOpen?: boolean;
+  /**
+   * Opens the section whenever this changes to something other than null:
+   * a stretch picked on the map has to show its detail, wherever it lives.
+   */
+  openKey?: string | number | null;
   onOpenChange?: (open: boolean) => void;
   children: ReactNode;
   className?: string;
 }) {
-  const [open, setOpen] = useState(defaultOpen);
+  const [open, setOpen] = useState(defaultOpen || (openKey !== null && openKey !== undefined));
   const bodyId = useId();
+  // A new key opens the section. Done while rendering, not in an effect, so
+  // the section is already open in the same paint as whatever asked for it.
+  const [seenKey, setSeenKey] = useState(openKey);
+  if (openKey !== seenKey) {
+    setSeenKey(openKey);
+    if (openKey !== null && openKey !== undefined) setOpen(true);
+  }
 
   return (
     <section className={cn("disclosure", open && "is-open", className)}>
@@ -36,7 +49,7 @@ export function Disclosure({
         type="button"
         className="disclosure-head"
         aria-expanded={open}
-        aria-controls={bodyId}
+        aria-controls={open ? bodyId : undefined}
         onClick={() => {
           setOpen((current) => {
             onOpenChange?.(!current);

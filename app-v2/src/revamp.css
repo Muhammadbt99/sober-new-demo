@@ -121,7 +121,7 @@ button {
   background: rgba(8, 13, 21, 0.72) !important;
   color: var(--color-muted) !important;
   font-family: var(--font-mono);
-  font-size: 11px !important;
+  font-size: 12.5px !important;
   line-height: 1.5;
 }
 
@@ -145,12 +145,12 @@ button {
 .day-button {
   min-width: 0;
   height: 25px;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .time-preset,
 .now-button {
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 /* ----------------------------------------------------------- disclosures */
@@ -205,7 +205,7 @@ button {
 
 .disclosure-meta {
   font-family: var(--font-mono);
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--color-muted);
 }
 
@@ -279,14 +279,14 @@ button {
 
 .stop-main strong {
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 500;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
 .stop-main span {
-  font-size: 11px;
+  font-size: 12.5px;
   color: var(--color-muted);
 }
 
@@ -294,7 +294,7 @@ button {
   display: inline-flex;
   align-items: center;
   gap: 4px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--color-muted);
 }
 
@@ -348,7 +348,7 @@ button {
   border-radius: 99px;
   background: #7cf0c0;
   color: #05070c;
-  font: 600 11px var(--font-mono);
+  font: 600 12.5px var(--font-mono);
 }
 
 .compare-tag[data-tag="B"] {
@@ -371,7 +371,7 @@ button {
   display: flex;
   justify-content: space-between;
   gap: 8px;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .compare-facts dt {
@@ -383,13 +383,13 @@ button {
 }
 
 .compare-coord {
-  font-size: 10.5px;
+  font-size: 12px;
   color: var(--color-faint);
 }
 
 .compare-verdict {
   margin: 0;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 500;
   line-height: 1.5;
 }
@@ -417,7 +417,7 @@ button {
   background: var(--tone);
   box-shadow: 0 0 0 1px var(--tone), 0 6px 16px rgba(0, 0, 0, 0.5);
   color: #05070c;
-  font: 600 11px var(--font-mono);
+  font: 600 12.5px var(--font-mono);
 }
 
 /* -------------------------------------------------------------- severity */
@@ -453,7 +453,7 @@ button {
   border-radius: 7px;
   background: rgba(8, 13, 21, 0.85);
   color: var(--color-ink);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .severity-controls select:hover {
@@ -481,7 +481,7 @@ button {
 }
 
 .severity-verdict .mono {
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--color-muted);
 }
 
@@ -494,7 +494,7 @@ button {
   display: flex;
   justify-content: space-between;
   margin-bottom: 5px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .severity-note {
@@ -519,7 +519,7 @@ button {
   border-radius: 99px;
   background: var(--color-danger);
   color: #05070c;
-  font: 600 10.5px/17px var(--font-mono);
+  font: 600 12px/17px var(--font-mono);
   text-align: center;
 }
 
@@ -573,7 +573,7 @@ button {
 
 .popover-section {
   margin: 0 0 9px;
-  font: 500 11px var(--font-mono);
+  font: 500 12.5px var(--font-mono);
   letter-spacing: 0.12em;
   text-transform: uppercase;
   color: var(--color-muted);
@@ -592,7 +592,7 @@ button {
   align-items: baseline;
   justify-content: space-between;
   gap: 14px;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .status-row dt,
@@ -638,7 +638,7 @@ button {
   padding: 7px 9px;
   border: 1px solid var(--color-line-soft);
   border-radius: 7px;
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .chain li .mono {
@@ -665,7 +665,7 @@ button {
   border-left: 3px solid var(--color-caution);
   border-radius: 7px;
   background: rgba(243, 193, 93, 0.07);
-  font-size: 12.5px;
+  font-size: 13.5px;
 }
 
 .alert-list li[data-tone="bad"] {
@@ -703,7 +703,7 @@ button {
 }
 
 .alerts-empty span {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-muted);
 }
 
@@ -746,7 +746,7 @@ button {
   display: inline-flex;
   flex-wrap: wrap;
   gap: 4px 9px;
-  font-size: 11.5px;
+  font-size: 13px;
   color: var(--color-muted);
 }
 
@@ -769,7 +769,7 @@ button {
   background: rgba(8, 13, 21, 0.92);
   box-shadow: 0 6px 18px rgba(0, 0, 0, 0.5);
   color: var(--color-ink);
-  font: 500 11.5px var(--font-sans);
+  font: 500 13px var(--font-sans);
   white-space: nowrap;
   cursor: pointer;
 }
@@ -848,7 +848,7 @@ button {
 .method-figures figcaption {
   margin-top: 8px;
   color: var(--color-muted-dark);
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.5;
 }
 
@@ -889,7 +889,7 @@ button {
 }
 
 .route-compact-meta {
-  font-size: 12px;
+  font-size: 13px;
   color: var(--color-muted);
   white-space: nowrap;
 }
@@ -901,13 +901,13 @@ button {
 
 .route-compact-crashes {
   min-width: 42px;
-  font-size: 12.5px;
+  font-size: 13.5px;
   text-align: right;
 }
 
 .tradeoff-crashes {
   min-width: 38px;
-  font-size: 11.5px;
+  font-size: 13px;
   text-align: right;
 }
 
@@ -1138,7 +1138,7 @@ button {
 .explore-shortcut-label {
   color: var(--color-faint, #8a97a8);
   font-family: var(--font-mono);
-  font-size: 9.5px;
+  font-size: 12px;
   letter-spacing: 0.08em;
   text-transform: uppercase;
 }
@@ -1164,13 +1164,13 @@ button {
 .explore-hint {
   margin: 0;
   color: var(--color-faint);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .compare-name {
   display: block;
   margin-top: 6px;
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 500;
   line-height: 1.25;
 }
@@ -1202,7 +1202,7 @@ button {
 .hex-tip-body {
   display: grid;
   gap: 2px;
-  font-size: 11.5px;
+  font-size: 13px;
 }
 
 .hex-tip-body strong {
@@ -1211,12 +1211,12 @@ button {
 
 .hex-tip-body span {
   font-family: var(--font-mono);
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .hex-tip-body em {
   color: var(--color-faint, #8a97a8);
-  font-size: 10px;
+  font-size: 12px;
   font-style: normal;
 }
 
@@ -1279,7 +1279,7 @@ button {
 
 .danger-name {
   overflow: hidden;
-  font-size: 12.5px;
+  font-size: 13.5px;
   font-weight: 500;
   white-space: nowrap;
   text-overflow: ellipsis;
@@ -1289,7 +1289,7 @@ button {
   padding: 1px 7px;
   border-radius: 99px;
   font-family: var(--font-mono);
-  font-size: 10px;
+  font-size: 12px;
   letter-spacing: 0.02em;
   white-space: nowrap;
 }
@@ -1330,7 +1330,7 @@ button {
   margin: 0;
   padding: 0 10px 8px 39px;
   color: var(--color-muted, #a9b4c2);
-  font-size: 11px;
+  font-size: 12.5px;
   line-height: 1.45;
 }
 
@@ -1340,7 +1340,7 @@ button {
 
 .danger-dim {
   color: var(--color-faint, #8a97a8);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.4;
 }
 
@@ -1377,7 +1377,7 @@ button {
 .map-legend .legend-title {
   margin-bottom: 2px;
   color: var(--color-muted, #a9b4c2);
-  font-size: 10.5px;
+  font-size: 12px;
   letter-spacing: 0.04em;
 }
 
@@ -1395,7 +1395,7 @@ button {
   padding: 3px 8px;
   border: 1px solid var(--color-line-soft, rgba(255, 255, 255, 0.08));
   border-radius: 99px;
-  font-size: 10.5px;
+  font-size: 12px;
 }
 
 .segment-danger[data-high] {
@@ -1585,8 +1585,18 @@ button {
     height: var(--sheet-height);
   }
 
-  .app-shell[data-sheet="closed"] .planner-panel,
-  .app-shell[data-sheet="closed"] .explore-panel {
+  /* Three stops. "peek" leaves the map free and keeps the top of the panel
+     (the search box, the trip) in reach; "full" is for reading a long list. */
+  .app-shell[data-sheet="peek"] {
+    --sheet-height: 124px;
+  }
+
+  .app-shell[data-sheet="full"] {
+    --sheet-height: calc(100dvh - var(--dock-room) - 78px - env(safe-area-inset-bottom));
+  }
+
+  .app-shell[data-sheet="peek"] .panel-body,
+  .app-shell[data-sheet="peek"] .panel-foot {
     display: none;
   }
 
@@ -1605,21 +1615,28 @@ button {
   .sheet-toggle {
     position: absolute;
     z-index: 26;
-    bottom: calc(var(--dock-room) + var(--sheet-height) - 13px + env(safe-area-inset-bottom));
+    bottom: calc(var(--dock-room) + var(--sheet-height) - 15px + env(safe-area-inset-bottom));
     left: 50%;
-    display: grid;
-    width: 56px;
-    height: 26px;
-    place-items: center;
+    display: flex;
+    overflow: hidden;
     border: 1px solid var(--color-line);
-    border-radius: 13px;
+    border-radius: 16px;
     background: var(--color-panel-2);
-    color: var(--color-ink);
     transform: translateX(-50%);
   }
 
-  .app-shell[data-sheet="closed"] .sheet-toggle {
-    bottom: calc(var(--dock-room) - 2px + env(safe-area-inset-bottom));
+  .sheet-toggle button {
+    display: grid;
+    width: 46px;
+    height: 30px;
+    place-items: center;
+    border: 0;
+    background: transparent;
+    color: var(--color-ink);
+  }
+
+  .sheet-toggle button + button {
+    border-left: 1px solid var(--color-line);
   }
 
   .app-shell[data-present] .sheet-toggle {
@@ -1634,7 +1651,7 @@ button {
 
 .route-slow-note {
   color: var(--color-muted);
-  font-size: 12px;
+  font-size: 13px;
 }
 
 /* A flex child will not shrink below its content without this, so a long
@@ -1652,12 +1669,12 @@ button {
 }
 
 .day-letter {
-  font-size: 9.5px;
+  font-size: 12px;
   opacity: 0.75;
 }
 
 .day-date {
-  font-size: 11.5px;
+  font-size: 13px;
   font-weight: 600;
 }
 
@@ -1669,7 +1686,7 @@ button {
 .traffic-note {
   margin: 0 0 7px;
   color: var(--color-muted);
-  font-size: 11px;
+  font-size: 12.5px;
 }
 
 .traffic-note.is-live::before {
@@ -1692,5 +1709,774 @@ button {
   border: 1px solid currentcolor;
   border-radius: 3px;
   padding: 1px 4px;
-  font-size: 9.5px;
+  font-size: 12px;
+}
+
+/* ======================================================================== */
+/* Accessibility and usability pass (2026-11-10)                             */
+/*                                                                          */
+/* Text: nothing under 12 px, reading text at 13 px or more (the sizes       */
+/* themselves were raised in place, throughout these stylesheets).           */
+/* Targets: 24 px at least with a mouse, 44 px with a finger.                */
+/* ======================================================================== */
+
+/* ------------------------------------------------------------ foundations */
+
+.sr-only {
+  margin: -1px;
+  padding: 0;
+  border: 0;
+  clip-path: inset(50%);
+}
+
+/* The hour slider set its own "outline: none", which beat the page's focus
+   ring: a keyboard user could not see that the slider had focus. */
+.range:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: 7px;
+}
+
+.skip-link {
+  position: absolute;
+  z-index: 200;
+  top: 8px;
+  left: 8px;
+  border: 0;
+  border-radius: 7px;
+  background: var(--color-ink);
+  padding: 10px 14px;
+  color: var(--color-void);
+  font-size: 13.5px;
+  font-weight: 600;
+  transform: translateY(-220%);
+}
+
+.skip-link:focus-visible {
+  transform: none;
+}
+
+/* The panel is focused by the skip link only; no ring round the whole panel
+   for a mouse click inside it. */
+#panel:focus {
+  outline: none;
+}
+
+#panel:focus-visible {
+  outline: 2px solid var(--color-brand);
+  outline-offset: -2px;
+}
+
+.section-heading h2 {
+  margin: 0;
+  font: inherit;
+  letter-spacing: inherit;
+}
+
+/* ------------------------------------------------------------ reading text */
+
+.notice,
+.segment-action,
+.danger-detail,
+.present-copy p,
+.planner-time,
+.place-location-error,
+.help-distance-note,
+.departure-note,
+.explore-hint,
+.danger-dim,
+.segment-main > span:first-child,
+.traffic-note {
+  font-size: 13px;
+}
+
+.day-letter {
+  opacity: 1;
+}
+
+/* ------------------------------------------------- targets, with a mouse */
+
+.chip {
+  min-height: 24px;
+}
+
+.route-card-foot .chip {
+  min-height: 22px;
+}
+
+.now-button {
+  height: 28px;
+}
+
+.time-preset {
+  min-height: 24px;
+  padding: 3px 7px;
+}
+
+.risk-pill {
+  height: 24px;
+}
+
+.mini-toggle button {
+  min-height: 24px;
+  padding: 3px 8px;
+}
+
+.text-link {
+  min-height: 24px;
+  padding: 3px 4px;
+}
+
+.place-input {
+  padding-right: 70px;
+}
+
+.place-input-clear,
+.place-locate {
+  width: 28px;
+  height: 28px;
+}
+
+.place-locate {
+  right: 5px;
+}
+
+.place-input-spinner,
+.place-input-clear {
+  right: 36px;
+}
+
+.swap-button,
+.segment-detail-head .icon-button {
+  width: 28px;
+  height: 28px;
+}
+
+.present-controls .icon-button {
+  width: 30px;
+  height: 30px;
+}
+
+.panel-foot-inline .ghost-button,
+.trip-summary .ghost-button,
+.plan-empty .ghost-button {
+  height: 32px;
+}
+
+.state-retry {
+  height: 30px;
+}
+
+.top-icon-badge {
+  min-width: 19px;
+  height: 19px;
+  line-height: 19px;
+}
+
+@media (min-width: 901px) {
+  .time-dock {
+    max-width: 700px;
+  }
+}
+
+@container (min-width: 601px) {
+  .time-dock-inner {
+    grid-template-columns: 158px minmax(0, 1fr) 204px;
+  }
+}
+
+/* Wide tracking pushed two-part headings onto two lines at the larger size. */
+.section-heading {
+  letter-spacing: 0.07em;
+}
+
+.time-dock .day-button {
+  height: 37px;
+}
+
+/* ------------------------------------------------ targets, with a finger */
+
+@media (pointer: coarse) {
+  .ghost-button,
+  .solid-button,
+  .nav-pill button,
+  .now-button,
+  .departure-use,
+  .night-plan-try,
+  .night-plan-options button,
+  .help-distance-switch,
+  .checkin-options button,
+  .paper-back,
+  .map-satellite,
+  .state-retry,
+  .disclosure-head,
+  .search-option,
+  .hotspot-row,
+  .segment-row,
+  .stop-row,
+  .drive-speeds button,
+  .drive-button,
+  .panel-foot-inline .ghost-button,
+  .trip-summary .ghost-button,
+  .plan-empty .ghost-button,
+  .plan-decision-row .ghost-button,
+  .plan-decision-row .drive-start,
+  .planner-form-foot .solid-button {
+    min-height: 44px;
+    height: auto;
+  }
+
+  .icon-button,
+  .top-icon-button,
+  .place-locate,
+  .place-input-clear,
+  .info-tip,
+  .segment-detail-head .icon-button,
+  .present-controls .icon-button,
+  .globe-replay-btn,
+  .maplibregl-ctrl-group button,
+  .sheet-toggle button {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+
+  /* Rows of small choices: 36 px each with a gap between them, so two stacked
+     rows still fit a phone without a 44 px row apiece. */
+  button.chip,
+  .route-chip,
+  .info-tip-chip,
+  .time-preset,
+  .mini-toggle button,
+  .text-link {
+    min-height: 36px;
+  }
+
+  .time-dock .day-button {
+    height: 44px;
+  }
+
+  .checkin-toggle,
+  .night-plan-options summary,
+  .state-details summary,
+  .danger-line {
+    min-height: 44px;
+  }
+
+  .night-plan-options summary,
+  .state-details summary {
+    padding: 11px 0;
+  }
+
+  .checkin-toggle input {
+    width: 22px;
+    height: 22px;
+  }
+
+  .range {
+    height: 6px;
+    margin: 14px 0 8px;
+  }
+
+  .range::-webkit-slider-thumb {
+    width: 28px;
+    height: 28px;
+  }
+
+  .range::-moz-range-thumb {
+    width: 28px;
+    height: 28px;
+  }
+
+  .input {
+    height: 46px;
+    font-size: 16px; /* under 16 px, iOS zooms the page when the field is focused */
+  }
+
+  .place-input {
+    padding-right: 96px;
+  }
+
+  .place-locate {
+    right: 1px;
+  }
+
+  .place-input-spinner,
+  .place-input-clear {
+    right: 46px;
+  }
+
+  .place-fields {
+    gap: 18px;
+  }
+
+  .swap-button {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (max-width: 900px) and (pointer: coarse) {
+  /* The dock's day buttons are finger-sized now, so the dock is taller. */
+  .app-shell {
+    --dock-room: 142px;
+  }
+}
+
+/* --------------------------------------------- explanations (was `title`) */
+
+.info-tip {
+  display: inline-grid;
+  flex: none;
+  width: 24px;
+  height: 24px;
+  place-items: center;
+  border: 0;
+  border-radius: 99px;
+  background: transparent;
+  color: var(--color-muted);
+  vertical-align: middle;
+}
+
+.info-tip:hover,
+.info-tip[data-state="open"] {
+  background: var(--color-panel-2);
+  color: var(--color-ink);
+}
+
+.info-tip-chip {
+  cursor: pointer;
+}
+
+.info-tip-card {
+  width: min(300px, calc(100vw - 24px));
+  padding: 11px 13px;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.info-tip-card p {
+  margin: 0;
+}
+
+.traffic-note {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.traffic-note > span {
+  min-width: 0;
+}
+
+.traffic-note.is-live::before {
+  flex: none;
+  margin-right: 0;
+}
+
+.segment-danger {
+  min-height: 24px;
+  background: transparent;
+  color: var(--color-ink);
+  font-family: inherit;
+}
+
+.segment-danger:hover,
+.segment-danger[data-state="open"] {
+  border-color: var(--color-muted);
+}
+
+.segment-danger.is-high {
+  border-color: rgba(255, 82, 104, 0.4);
+  color: #ff9aa5;
+}
+
+.band-legend {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin: 0 0 9px;
+  color: var(--color-muted);
+  font-size: 12px;
+}
+
+.band-legend i {
+  display: inline-block;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border-radius: 2px;
+}
+
+/* -------------------------------------------------------- errors and notes */
+
+.state-block-text {
+  flex: 1;
+  min-width: 0;
+}
+
+.state-details {
+  margin-top: 7px;
+  color: var(--color-faint);
+  font-size: 12.5px;
+}
+
+.state-details summary {
+  cursor: pointer;
+}
+
+.state-details code {
+  display: block;
+  margin-top: 4px;
+  font-family: var(--font-mono);
+  font-size: 12px;
+  overflow-wrap: anywhere;
+}
+
+.place-unresolved,
+.planner-untyped {
+  margin: 6px 0 0;
+  color: var(--color-caution);
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.map-unavailable {
+  position: absolute;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: center;
+  gap: 9px;
+  padding: 90px 80px 140px calc(var(--panel-width, 400px) + 60px);
+  color: var(--color-muted);
+  text-align: center;
+}
+
+.map-unavailable strong {
+  color: var(--color-ink);
+  font-size: 17px;
+  font-weight: 550;
+}
+
+.map-unavailable p {
+  max-width: 46ch;
+  margin: 0;
+  font-size: 13.5px;
+  line-height: 1.55;
+}
+
+.app-crash {
+  position: fixed;
+  inset: 0;
+  display: grid;
+  place-content: center;
+  justify-items: start;
+  gap: 12px;
+  padding: 24px;
+  background: var(--color-void);
+  color: var(--color-ink);
+}
+
+.app-crash > * {
+  max-width: 52ch;
+}
+
+.app-crash strong {
+  font-size: 19px;
+}
+
+.app-crash p {
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 14px;
+  line-height: 1.55;
+}
+
+.app-crash-actions {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+}
+
+/* ------------------------------------------------------------- plan panel */
+
+.plan-results {
+  display: grid;
+  gap: 12px;
+}
+
+/* The decision: pinned to the top of the panel while the detail scrolls. */
+.plan-decision {
+  position: sticky;
+  z-index: 6;
+  top: 0;
+  display: grid;
+  gap: 7px;
+  margin: 0 -18px;
+  border-bottom: 1px solid color-mix(in oklch, var(--color-brand) 24%, var(--color-line));
+  background: linear-gradient(135deg, #0d1c20, #0b131e);
+  padding: 11px 18px 12px;
+}
+
+.plan-decision > p {
+  margin: 0;
+  color: var(--color-ink);
+  font-size: 13.5px;
+  line-height: 1.4;
+}
+
+.plan-decision-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 8px;
+}
+
+.plan-decision-road {
+  display: grid;
+  gap: 1px;
+  min-width: 0;
+  margin-right: auto;
+}
+
+.plan-decision-road strong {
+  font-size: 13.5px;
+  font-weight: 550;
+}
+
+.plan-decision-row .ghost-button,
+.plan-decision-row .drive-start {
+  width: auto;
+  height: 34px;
+  margin: 0;
+  font-size: 13px;
+}
+
+.route-card-wrap {
+  display: grid;
+  gap: 6px;
+}
+
+.route-list-note {
+  margin: 9px 0 0;
+}
+
+.night-plan-options summary,
+.state-details summary {
+  min-height: 24px;
+  padding: 2px 0;
+}
+
+.route-card-notes {
+  display: grid;
+  gap: 3px;
+  margin: 0;
+  padding: 0 2px 0 16px;
+  color: var(--color-muted);
+  font-size: 12.5px;
+  line-height: 1.45;
+  list-style: disc;
+}
+
+/* The pointer is on this route's line on the map. */
+.route-card[data-highlighted] {
+  border-color: var(--color-blue);
+  background: rgba(127, 182, 255, 0.07);
+}
+
+.tradeoff-against {
+  color: var(--color-faint);
+}
+
+.worked-out {
+  display: grid;
+  gap: 5px;
+  margin: 0;
+  padding-left: 16px;
+  color: var(--color-muted);
+  font-size: 13px;
+  line-height: 1.45;
+  list-style: disc;
+}
+
+/* Inside a disclosure the section needs no box of its own. */
+.disclosure .help-distance {
+  border: 0;
+  background: none;
+  padding: 0;
+}
+
+.disclosure .help-distance > :first-child {
+  margin-top: 0;
+}
+
+.departure-chart > li {
+  min-width: 0;
+}
+
+.departure-slot {
+  width: 100%;
+  border: 0;
+  background: transparent;
+  padding: 0;
+  color: inherit;
+  cursor: pointer;
+}
+
+.departure-slot.is-inspected {
+  background: var(--color-panel-2);
+}
+
+.departure-inspect {
+  min-height: 2.8em;
+  margin: 0;
+  color: var(--color-muted);
+  font-size: 12.5px;
+  line-height: 1.4;
+}
+
+@media (max-width: 900px) {
+  .map-unavailable {
+    place-content: start center;
+    padding: 84px 24px 24px;
+  }
+
+  .plan-decision-row .drive-start {
+    flex: 1;
+  }
+}
+
+/* ----------------------------------------------- narrow dock, phone sheet */
+
+/* A narrow dock (a phone): the days get the row, "Now" stays a word, and the
+   sun toggle is its icon alone. Its words are still read out. */
+@container (max-width: 600px) {
+  .now-row {
+    display: flex;
+    flex: none;
+    gap: 6px;
+  }
+
+  .now-row .sun-button {
+    min-width: 36px;
+    padding: 0;
+  }
+
+  .sun-button .now-label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
+  }
+}
+
+@media (max-width: 900px) {
+  /* Pinned, the decision filled the half-height sheet and hid the routes. */
+  .plan-decision {
+    position: static;
+  }
+
+  /* With results on screen the headline has done its job. */
+  .planner-panel:has(.plan-results) .panel-head .eyebrow {
+    display: none;
+  }
+
+  .planner-panel:has(.plan-results) .panel-title {
+    font-size: 15px;
+    letter-spacing: -0.02em;
+  }
+
+  .planner-panel:has(.plan-results) .panel-head {
+    padding-bottom: 8px;
+  }
+}
+
+/* Finger-sized versions of the controls defined after the block above. */
+@media (pointer: coarse) {
+  .info-tip {
+    width: 44px;
+    min-width: 44px;
+    height: 44px;
+  }
+
+  .gap-toggle,
+  .now-row .sun-button {
+    min-height: 44px;
+  }
+
+  .now-row .sun-button {
+    min-width: 44px;
+  }
+
+  .segment-danger {
+    min-height: 36px;
+  }
+}
+
+.panel-peek {
+  display: none;
+}
+
+@media (max-width: 900px) {
+  /* The strip says which trip and which road, not the page's headline. */
+  .app-shell[data-sheet="peek"] .planner-panel:has(.plan-results) .panel-title {
+    display: none;
+  }
+
+  .app-shell[data-sheet="peek"] .panel-peek {
+    display: block;
+    margin: 0;
+    font-size: 14px;
+    font-weight: 520;
+    line-height: 1.3;
+  }
+
+  .panel-peek .mono {
+    display: block;
+    margin-top: 4px;
+    color: var(--color-muted);
+    font-size: 12.5px;
+    font-weight: 400;
+  }
+
+  /* The map's own controls sat behind the sheet. With the strip they ride
+     above it; with a taller sheet there is no room, and pinch still zooms. */
+  .app-shell[data-sheet="peek"] .maplibregl-ctrl-bottom-right,
+  .app-shell[data-sheet="peek"] .maplibregl-ctrl-bottom-left,
+  .app-shell[data-sheet="half"] .maplibregl-ctrl-bottom-left {
+    bottom: calc(var(--dock-room) + var(--sheet-height) + 20px + env(safe-area-inset-bottom));
+  }
+
+  .app-shell[data-sheet="half"] .maplibregl-ctrl-bottom-right,
+  .app-shell[data-sheet="full"] .maplibregl-ctrl-bottom-right {
+    display: none;
+  }
+}
+
+@media (pointer: coarse) {
+  .nav-pill button {
+    min-width: 44px;
+    justify-content: center;
+  }
+}
+
+@media (pointer: coarse) {
+  .night-plan-options summary,
+  .state-details summary {
+    min-height: 44px;
+    padding: 11px 0;
+  }
+}
+
+/* The larger swap button sat on the origin field's edge; it belongs between the two. */
+.swap-button {
+  top: calc(50% + 5px);
+}
+
+@media (max-width: 900px) {
+  .app-shell[data-sheet="peek"] {
+    --sheet-height: 112px;
+  }
 }

@@ -243,7 +243,9 @@ export function DriveMode({
   useEffect(() => {
     function onKey(event: KeyboardEvent) {
       if (event.key === "Escape") onExit();
-      if (event.key === " ") {
+      // Space pauses the drive, except on a button: there it presses the
+      // button, and cancelling it here left the controls dead to the keyboard.
+      if (event.key === " " && !(event.target as HTMLElement | null)?.closest("button")) {
         event.preventDefault();
         setPlaying((value) => !value);
       }
@@ -257,11 +259,37 @@ export function DriveMode({
   const driver = dangerAt(route.segments, path.total, metres, trip.driverGroups);
   const left = Math.max(0, 1 - metres / (path.total || 1));
   const minutesLeft = minutes * left;
+  // What a screen reader is told. The distances on screen change several times
+  // a second, and as live text they were read out without pause; this line
+  // only changes when the next turn or the risk around the car does.
+  const riskWord = notice?.zone.level === "CRITICAL" ? "Critical" : "High";
+  const spoken = finished
+    ? "You have arrived"
+    : [
+        next
+          ? turnShape(next.step.maneuver) === "arrive"
+            ? "Your destination is ahead"
+            : `Next: ${next.step.message}`
+          : null,
+        notice
+          ? notice.kind === "inside"
+            ? `${riskWord}-risk stretch now`
+            : `${riskWord}-risk stretch ahead`
+          : null,
+        driver
+          ? `${driver.group === "impaired" ? "Impaired-driver" : "Drowsy-driver"} crashes run high here`
+          : null,
+      ]
+        .filter(Boolean)
+        .join(". ");
 
   return (
-    <div className="drive-hud">
+    <div className="drive-hud" role="region" aria-label="Road simulation">
+      <p className="sr-only" role="status">
+        {spoken}
+      </p>
       <div className="drive-top">
-        <div className="drive-step" aria-live="polite">
+        <div className="drive-step">
           {finished ? (
             <>
               <span className="drive-step-icon">
@@ -306,7 +334,6 @@ export function DriveMode({
         {notice && !finished && (
           <div
             className={cn("drive-risk", notice.zone.level === "CRITICAL" && "is-critical")}
-            role="status"
           >
             <TriangleAlert size={20} aria-hidden="true" />
             <div>
@@ -323,7 +350,7 @@ export function DriveMode({
 
       {driver && !finished && (
         <div className="drive-driver">
-          <div className="drive-risk is-driver" role="status">
+          <div className="drive-risk is-driver">
             <TriangleAlert size={20} aria-hidden="true" />
             <div>
               <strong>

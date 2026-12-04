@@ -65,7 +65,7 @@
 .departure-hour,
 .departure-role {
   color: var(--color-muted);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 14px;
 }
 
@@ -91,7 +91,7 @@
 .departure-text {
   margin: 0;
   color: var(--color-ink);
-  font-size: 12.5px;
+  font-size: 13.5px;
   line-height: 1.45;
 }
 
@@ -102,7 +102,7 @@
   background: var(--color-panel-2);
   color: var(--color-ink);
   padding: 5px 10px;
-  font-size: 12px;
+  font-size: 13px;
 }
 
 .departure-use:hover {
@@ -112,6 +112,6 @@
 .departure-note {
   margin: 0;
   color: var(--color-faint);
-  font-size: 10.5px;
+  font-size: 12px;
   line-height: 1.5;
 }

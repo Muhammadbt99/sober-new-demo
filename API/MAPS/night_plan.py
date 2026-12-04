@@ -153,7 +153,25 @@ def route_facts(route: dict) -> dict:
     }
 
 
-def why_best(best: dict, fastest: dict) -> str:
+def why_best(best: dict, fastest: dict, close_call: dict | None = None) -> str:
+    """Why the pick is the pick. ``close_call``: a slower road about as worth taking (H-1)."""
+    if close_call is not None and best is fastest:
+        base = float(fastest.get("expected_crashes_total") or 0.0)
+        risk = float(close_call.get("expected_crashes_total") or 0.0)
+        cut = (base - risk) / base * 100.0 if base > 0 else 0.0
+        extra = float(close_call.get("duration_min") or 0.0) - float(fastest.get("duration_min") or 0.0)
+        minutes = "under a minute more" if extra < 1 else f"{max(1, round(extra))} more min"
+        label = route_name(close_call)
+        other = f"the {label.lower()} road" if label in ("Safest", "Balanced") else label
+        return (
+            f"It is the fastest. A close call: {other} has "
+            f"{cut:.0f}% less risk for {minutes}, so either is a fair choice."
+        )
+    if not best.get("exposure_compared", True):
+        # Mostly outside the crash model: no risk comparison is honest (A-27).
+        return "It is the fastest. Too much of it is outside the crash model to compare its risk."
+    if best is not fastest and not fastest.get("exposure_compared", True):
+        return "It has the lowest risk of the roads the crash model can compare."
     if best is fastest:
         return (
             "It is both the fastest and the lowest-risk road."
@@ -176,6 +194,9 @@ def why_not(route: dict, best: dict) -> str:
         if abs(minutes) < 1
         else f"{abs(minutes):.0f} min {'slower' if minutes > 0 else 'faster'}"
     )
+    if not (route.get("exposure_compared", True) and best.get("exposure_compared", True)):
+        # Unscored distance counts as no crashes: no risk figure between these two (A-27).
+        return f"{time_part.capitalize()}; too much of one of them is outside the crash model to compare risk."
     risk_part = (
         "about the same risk"
         if abs(risk) < 1
@@ -343,13 +364,9 @@ def build_steps(
         },
     ]
     if fastest_danger is None:
-        steps.append(
-            {
-                "kind": "danger",
-                "title": "Impaired-driver data is New York only",
-                "detail": "Crash-type records do not cover this trip, so no figure is given.",
-            }
-        )
+        # Crash-type records cover New York only. Saying so as a step of every
+        # other city's plan was noise; the step is simply left out.
+        pass
     elif fastest_danger["km"] > 0:
         steps.append(
             {

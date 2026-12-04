@@ -288,9 +288,8 @@ class TestBuildSteps:
         line = next(step for step in steps() if step["kind"] == "danger")
         assert "13.5×" in line["title"] and "9.8 km" in line["detail"]
 
-    def test_outside_new_york_no_figure_is_given(self):
-        line = next(step for step in steps(fastest_danger=None) if step["kind"] == "danger")
-        assert "New York only" in line["title"] and "×" not in line["title"]
+    def test_outside_new_york_the_danger_step_is_left_out(self):
+        assert "danger" not in [step["kind"] for step in steps(fastest_danger=None)]
 
     def test_an_avoided_street_is_named(self):
         line = next(step for step in steps(avoided=["Bowery"]) if step["kind"] == "best")

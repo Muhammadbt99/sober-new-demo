@@ -96,6 +96,42 @@ class TestRouteTimes:
         assert answer["available"] is False
         assert "different road" in answer["reason"]
 
+    def test_a_road_tomtom_cannot_follow_is_named_and_the_rest_keep_their_times(self, monkeypatch):
+        # The 10 km road comes back as 13 km: some other road. The 20 km one matches.
+        monkeypatch.setattr(traffic, "_post", lambda p, d: summary(13.0 if p[-1][0] == 25.1 else 20.0))
+        answer = traffic.route_times(ROUTES, date=None, hour=9, live=True)
+        assert answer["available"] is True
+        assert [item["route_index"] for item in answer["routes"]] == [1]
+        assert answer["dropped"] == [0]
+
+    def test_a_road_tomtom_cannot_rebuild_is_left_out_not_the_whole_trip(self, monkeypatch):
+        answers = {
+            25.1: FakeResponse(400, {"detailedError": {"code": "CANNOT_RESTORE_BASEROUTE"}}),
+            25.2: FakeResponse(200, {"routes": [{"summary": summary(20.0)}]}),
+        }
+        monkeypatch.setattr(traffic.requests, "post", lambda url, **k: answers[k["json"]["supportingPoints"][-1]["latitude"]])
+        answer = traffic.route_times(ROUTES, date=None, hour=9, live=True)
+        assert answer["available"] is True
+        assert answer["dropped"] == [0] and [item["route_index"] for item in answer["routes"]] == [1]
+
+    def test_the_timing_call_brings_english_street_names(self, monkeypatch):
+        seen = {}
+        body = {"routes": [{"summary": summary(10.0), "guidance": {"instructions": [
+            {"routeOffsetInMeters": 0, "maneuver": "DEPART"},
+            {"routeOffsetInMeters": 300, "street": "Financial Center Street", "maneuver": "TURN_LEFT"},
+            {"routeOffsetInMeters": 900, "roadNumbers": ["E11"], "maneuver": "ENTER_MOTORWAY"},
+        ]}}]}
+
+        def post(url, params, json, timeout):
+            seen.update(params)
+            return FakeResponse(200, body)
+
+        monkeypatch.setattr(traffic.requests, "post", post)
+        item = traffic.route_times(ROUTES[:1], date=None, hour=9, live=True)["routes"][0]
+        assert seen["language"] == "en-GB" and seen["instructionsType"] == "text"
+        assert item["streets"] == [[300.0, "Financial Center Street"], [900.0, "E11"]]
+        assert item["length_m"] == 10000.0
+
     def test_a_small_distance_gap_is_fine(self, monkeypatch):
         monkeypatch.setattr(traffic, "_post", lambda p, d: summary(10.5))
         assert traffic.route_times(ROUTES[:1], date=None, hour=9, live=True)["available"] is True
@@ -319,6 +355,65 @@ class TestTrafficInTheRouteAnswer:
         assert client.get(f"/safe_route/departures?{TRIP}&live=1").status_code == 200
         assert len(calls) == 1
 
+    def test_a_traffic_reroute_is_credited_to_tomtom(self, client, monkeypatch):
+        monkeypatch.setattr(traffic, "route_options", lambda *a: [TOMTOM])
+        monkeypatch.setattr(traffic, "_post", timed((40.0, 20.0)))
+        routes = client.get(f"/safe_route?{TRIP}&live=1").get_json()["routes"]
+        assert {route["provider"] for route in routes if route.get("live_reroute")} == {"tomtom"}
+        assert {route["provider"] for route in routes if not route.get("live_reroute")} == {"fake"}
+
+    def test_when_nothing_is_timed_tomtoms_road_does_not_keep_its_traffic_time(self, client, monkeypatch):
+        def broken(*args):
+            raise traffic.TrafficError("The traffic service could not be reached")
+
+        monkeypatch.setattr(traffic, "route_options", lambda *a: [TOMTOM])
+        monkeypatch.setattr(traffic, "_post", broken)
+        body = client.get(f"/safe_route?{TRIP}&live=1").get_json()
+        assert body["traffic"]["available"] is False
+        # Every road left shows an empty-road time, and one of them is fastest.
+        assert not any(route.get("live_reroute") for route in body["routes"])
+        assert [route["duration_min"] for route in body["routes"]] == [10.0]
+        assert body["routes"][body["recommended_route"]]["is_fastest"] is True
+
+    def test_tomtoms_roads_stay_when_they_are_all_there_is(self, client, monkeypatch):
+        def down(*args):
+            raise TimeoutError("router down")
+
+        def broken(*args):
+            raise traffic.TrafficError("The traffic service could not be reached")
+
+        monkeypatch.setattr(app_module, "get_routes", down)
+        monkeypatch.setattr(traffic, "route_options", lambda *a: [TOMTOM])
+        monkeypatch.setattr(traffic, "_post", broken)
+        body = client.get(f"/safe_route?{TRIP}&live=1").get_json()
+        # TomTom's road, and at most nudged copies of it: no router road to prefer.
+        assert any(route.get("live_reroute") for route in body["routes"])
+        assert all(route.get("live_reroute") or route.get("synthetic") for route in body["routes"])
+
+    def test_one_road_tomtom_cannot_follow_leaves_and_the_trip_keeps_its_traffic(self, client, monkeypatch):
+        def post(points, depart):
+            west = any(lon < -73.99 for _, lon in points)
+            km = polyline_length_m(points) / 1000.0
+            # The usual road comes back half as long again: a different road.
+            return summary(km if west else km * 1.5, 20.0)
+
+        monkeypatch.setattr(traffic, "route_options", lambda *a: [TOMTOM])
+        monkeypatch.setattr(traffic, "_post", post)
+        body = client.get(f"/safe_route?{TRIP}&live=1").get_json()
+        assert body["traffic"]["available"] is True and "dropped" not in body["traffic"]
+        assert body["total_routes"] == 1 and body["routes"][0]["live_reroute"] is True
+        assert body["routes"][0]["duration_min"] == 20.0 and body["routes"][0]["rank"] == 1
+        assert any("could not time it" in line for line in body["diagnostics"])
+        assert not any("could not time" in warning for warning in body["warnings"])
+
+    def test_the_same_warning_is_said_once(self, client, monkeypatch):
+        monkeypatch.setattr(app_module, "get_routes", lambda *a: ([USUAL, USUAL, USUAL], "fake"))
+        body = client.get(f"/safe_route?{TRIP}").get_json()
+        # How the list was put together is kept apart from what the driver is told.
+        assert body["diagnostics"].count("A duplicate provider geometry was dropped") == 1
+        assert len(body["diagnostics"]) == len(set(body["diagnostics"]))
+        assert not any("duplicate" in warning or "ynthesi" in warning for warning in body["warnings"])
+
 
 class TestRouteOptions:
     ANSWER = {
@@ -471,7 +566,7 @@ class TestSatellite:
         content = b"jpeg-bytes"
 
     def test_a_tile_comes_through(self, monkeypatch):
-        monkeypatch.setattr(traffic.requests, "get", lambda *a, **k: self.Tile(200))
+        monkeypatch.setattr(traffic._tiles_http, "get", lambda *a, **k: self.Tile(200))
         with app.test_client() as client:
             response = client.get("/tiles/satellite/17/87000/56000.jpg")
         assert response.status_code == 200
@@ -480,7 +575,7 @@ class TestSatellite:
         assert "max-age" in response.headers["Cache-Control"]
 
     def test_the_key_is_not_in_what_the_browser_gets(self, monkeypatch):
-        monkeypatch.setattr(traffic.requests, "get", lambda *a, **k: self.Tile(200))
+        monkeypatch.setattr(traffic._tiles_http, "get", lambda *a, **k: self.Tile(200))
         with app.test_client() as client:
             response = client.get("/tiles/satellite/17/87000/56000.jpg")
         assert KEY.encode() not in response.data
@@ -488,13 +583,13 @@ class TestSatellite:
 
     def test_a_tile_is_fetched_once(self, monkeypatch):
         calls = []
-        monkeypatch.setattr(traffic.requests, "get", lambda *a, **k: calls.append(1) or self.Tile(200))
+        monkeypatch.setattr(traffic._tiles_http, "get", lambda *a, **k: calls.append(1) or self.Tile(200))
         traffic.satellite_tile(10, 5, 5)
         traffic.satellite_tile(10, 5, 5)
         assert len(calls) == 1
 
     def test_tiles_outside_the_world_are_refused_without_a_call(self, monkeypatch):
-        monkeypatch.setattr(traffic.requests, "get", lambda *a, **k: pytest.fail("called"))
+        monkeypatch.setattr(traffic._tiles_http, "get", lambda *a, **k: pytest.fail("called"))
         with app.test_client() as client:
             assert client.get("/tiles/satellite/3/8/0.jpg").status_code == 404
             assert client.get("/tiles/satellite/3/0/8.jpg").status_code == 404
@@ -509,14 +604,14 @@ class TestSatellite:
         def boom(*args, **kwargs):
             raise requests.ConnectionError(f"key={KEY}")
 
-        monkeypatch.setattr(traffic.requests, "get", boom)
+        monkeypatch.setattr(traffic._tiles_http, "get", boom)
         with app.test_client() as client:
             response = client.get("/tiles/satellite/3/1/1.jpg")
         assert response.status_code == 503 and KEY.encode() not in response.data
 
     def test_the_tile_cache_is_bounded(self, monkeypatch):
         monkeypatch.setattr(traffic, "MAX_CACHED_TILES", 3)
-        monkeypatch.setattr(traffic.requests, "get", lambda *a, **k: self.Tile(200))
+        monkeypatch.setattr(traffic._tiles_http, "get", lambda *a, **k: self.Tile(200))
         for x in range(10):
             traffic.satellite_tile(10, x, 1)
         assert len(traffic._tiles) <= 3

@@ -12,7 +12,7 @@ says so for few of them. Both limits go to the user with the numbers.
 from __future__ import annotations
 
 import os
-from typing import Iterable, Sequence
+from typing import Callable, Iterable, Sequence
 
 import numpy as np
 import pandas as pd
@@ -118,4 +118,73 @@ def here(lat: float, lon: float, hospitals: pd.DataFrame) -> dict | None:
         "km": round(float(km[0]), 1),
         "hospital": row["name"] or "an unnamed hospital",
         "emergency_tagged": row["emergency"] == "yes",
+    }
+
+
+NO_HOSPITAL_DATA = "Hospital data covers New York and the UAE only."
+
+
+def route_help(
+    segments: list[dict],
+    region_of: Callable[[float, float], str | None],
+    hospitals_for: Callable[[str], pd.DataFrame],
+) -> dict:
+    """If something goes wrong on this route, how far away is help?
+
+    Each stretch inside a region with a hospital list gets ``hospital_km``, the
+    straight line from its middle to the nearest mapped hospital. The summary
+    says how far the route gets from help, how much of it is far, and how much
+    is both far and high-risk: the stretches where a crash is likeliest and help
+    is furthest. Information only: it never changes a score or a recommendation.
+    """
+    total_m = sum(float(segment.get("length_m") or 0.0) for segment in segments)
+    groups: dict[str, list[dict]] = {}
+    for segment in segments:
+        midpoint = segment.get("midpoint") or []
+        if len(midpoint) < 2:
+            continue
+        region = region_of(float(midpoint[0]), float(midpoint[1]))
+        if region is not None:
+            groups.setdefault(region, []).append(segment)
+    for region, items in groups.items():
+        hospitals = hospitals_for(region)
+        if hospitals.empty:
+            continue
+        km, _ = nearest([s["midpoint"][0] for s in items], [s["midpoint"][1] for s in items], hospitals)
+        for segment, distance in zip(items, km):
+            segment["hospital_km"] = round(float(distance), 1)
+
+    known = [segment for segment in segments if segment.get("hospital_km") is not None]
+    if not known or total_m <= 0:
+        return {"available": False, "reason": NO_HOSPITAL_DATA}
+
+    def metres(items: Iterable[dict]) -> float:
+        return sum(float(item.get("length_m") or 0.0) for item in items)
+
+    def km_of(items: Iterable[dict]) -> float:
+        return round(metres(items) / 1000.0, 1)
+
+    far = [s for s in known if s["hospital_km"] >= FAR_KM]
+    gap = [s for s in far if (s.get("percentile") or 0.0) >= HIGH_PERCENTILE]
+    furthest = max(known, key=lambda s: s["hospital_km"])
+    # The longest unbroken run of road far from help, in route order.
+    longest = run = 0.0
+    for segment in segments:
+        if segment.get("hospital_km") is not None and segment["hospital_km"] >= FAR_KM:
+            run += float(segment.get("length_m") or 0.0)
+            longest = max(longest, run)
+        else:
+            run = 0.0
+    return {
+        "available": True,
+        "coverage": round(min(1.0, metres(known) / total_m), 3),
+        "max_km": furthest["hospital_km"],
+        "max_at_km": furthest.get("from_km"),
+        "max_street": furthest.get("street"),
+        "far_km": km_of(far),
+        "longest_far_km": round(longest / 1000.0, 1),
+        "gap_km": km_of(gap),
+        "far_threshold_km": FAR_KM,
+        "high_percentile": HIGH_PERCENTILE,
+        "note": NOTE,
     }

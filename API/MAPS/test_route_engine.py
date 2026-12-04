@@ -134,6 +134,37 @@ def test_two_route_provider_picks_lower_exposure_as_safest():
     assert plan.routes[1]["expected_crashes_total"] > safest["expected_crashes_total"]
 
 
+def test_the_same_road_from_two_providers_is_one_route():
+    # Live traffic adds TomTom's roads to OSRM's. TomTom often returns the very
+    # road OSRM did, with its points spaced differently (here: bunched at the
+    # start). Matching points by index then compares different places on the
+    # road, and the copy used to survive as a separate "option".
+    start, end = (40.70, -74.00), (40.75, -74.00)
+    middle = (40.725, -74.00)
+    bunched = line(start, middle, steps=30) + line(middle, end, steps=2)[1:]
+
+    def provider(olat, olon, dlat, dlon):
+        return [route(line(start, end)), route(bunched)], "fake"
+
+    plan = plan_routes(provider, start, end, factory_from(constant_score()), cell_by_lat)
+    assert plan.distinct_provider_routes == 1
+    assert "A duplicate provider geometry was dropped" in plan.warnings
+
+
+def test_a_road_with_a_long_loop_is_not_a_copy_of_the_direct_road():
+    # The direct road lies entirely along the looping one, but the loop is a
+    # third of that route: the two are different roads to drive, whichever
+    # the provider listed first.
+    start, end = (40.70, -74.00), (40.75, -74.00)
+    looping = [start, (40.72, -74.00), (40.72, -73.98), (40.725, -73.98), (40.725, -74.00), end]
+
+    def provider(olat, olon, dlat, dlon):
+        return [route(looping), route(line(start, end))], "fake"
+
+    plan = plan_routes(provider, start, end, factory_from(constant_score()), cell_by_lat)
+    assert plan.distinct_provider_routes == 2
+
+
 def test_one_route_provider_synthesizes_and_scores_detours():
     def provider(olat, olon, dlat, dlon):
         return [route(line((40.70, -74.00), (40.75, -74.00)))], "fake"
@@ -383,3 +414,33 @@ def test_without_a_via_provider_behaviour_is_unchanged():
     assert plan.via_alternatives["enabled"] is False
     assert plan.via_alternatives["attempted"] is False
     assert plan.detour_synthesis["attempted"] is True
+
+
+def test_equal_times_name_the_lower_risk_route_fastest_either_way_round():
+    """The same tie-break as ``choose_recommended``, so the two cannot disagree."""
+    from route_engine import choose_recommended, tag_routes
+
+    def route(minutes, risk):
+        return {"duration_min": minutes, "expected_crashes_total": risk}
+
+    for pair in ([route(30.0, 1.0), route(30.0, 0.9)], [route(30.0, 0.9), route(30.0, 1.0)]):
+        tag_routes(pair)
+        fastest = next(item for item in pair if item["is_fastest"])
+        assert fastest["expected_crashes_total"] == 0.9
+        assert pair[choose_recommended(pair)] is fastest
+
+
+def test_stretches_take_english_names_from_turn_instructions():
+    from route_engine import name_from_guidance
+
+    segments = [{"length_m": 400.0, "street": "شارع"}, {"length_m": 600.0, "street": None}, {"length_m": 1000.0, "street": "x"}]
+    # TomTom's version of the road is 4 km long, ours 2 km: offsets are halved.
+    streets = [[200.0, "Financial Center Street"], [2000.0, "Sheikh Zayed Road"]]
+    assert name_from_guidance(segments, streets, 4000.0) == 3
+    assert [segment["street"] for segment in segments] == [
+        "Financial Center Street", "Financial Center Street", "Sheikh Zayed Road",
+    ]
+    # Nothing to go on: the names stay as they were.
+    untouched = [{"length_m": 100.0, "street": "Broadway"}]
+    assert name_from_guidance(untouched, [], 100.0) == 0
+    assert untouched[0]["street"] == "Broadway"

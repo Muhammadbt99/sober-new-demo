@@ -86,7 +86,7 @@ export function MethodScreen({
   const gap = levelGap(holdout);
 
   return (
-    <div className="method-screen">
+    <main id="panel" tabIndex={-1} className="method-screen">
       <div className="paper-wrap">
         <div className="method-topline">
           <span className="paper-label">Method / model card</span>
@@ -574,6 +574,6 @@ export function MethodScreen({
           </button>
         </div>
       </div>
-    </div>
+    </main>
   );
 }

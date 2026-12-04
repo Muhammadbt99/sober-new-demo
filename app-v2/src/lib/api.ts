@@ -51,7 +51,9 @@ const API_BASE = import.meta.env.VITE_API_BASE ?? "/api";
 
 /** Satellite tiles, through the API so the provider's key stays on the server. */
 export const SATELLITE_TILES = `${new URL(API_BASE, window.location.origin).href.replace(/\/$/, "")}/tiles/satellite/{z}/{x}/{y}.jpg`;
-const GEOCODE_BASE = "/geocode";
+// Under the API base like every other call. A bare "/geocode" only worked
+// where the page's own host proxied that path too.
+const GEOCODE_BASE = `${API_BASE}/geocode`;
 
 export class ApiError extends Error {
   status: number;

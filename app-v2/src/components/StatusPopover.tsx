@@ -71,11 +71,16 @@ function Usage() {
           value={<span className="mono">{hour === null ? "—" : formatHour(hour)}</span>}
         />
       </dl>
-      <div className="band-split" role="img" aria-label="Share of checks by risk band">
+      <div
+        className="band-split"
+        role="img"
+        aria-label={`Checks by risk band: ${Object.entries(bands)
+          .map(([band, value]) => `${band.toLowerCase()} ${value}`)
+          .join(", ")}`}
+      >
         {Object.entries(bands).map(([band, value]) => (
           <span
             key={band}
-            title={`${band}: ${value}`}
             style={{
               flexGrow: value / bandTotal,
               background: RISK_COLORS[band as keyof typeof RISK_COLORS] ?? "#8190a2",
@@ -83,6 +88,15 @@ function Usage() {
           />
         ))}
       </div>
+      {/* The numbers behind the bar; they used to be hover tooltips. */}
+      <p className="band-legend mono" aria-hidden="true">
+        {Object.entries(bands).map(([band, value]) => (
+          <span key={band}>
+            <i style={{ background: RISK_COLORS[band as keyof typeof RISK_COLORS] ?? "#8190a2" }} />
+            {band.toLowerCase()} {value}
+          </span>
+        ))}
+      </p>
       <p className="section-note">{stats.data.privacy_note}</p>
     </>
   );
@@ -111,7 +125,7 @@ export function StatusPopover({
     <Popover.Root>
       <Popover.Trigger asChild>
         <button type="button" className="status-chip status-chip-button" aria-label={`System status: ${label}`}>
-          <span className="status-dot" data-tone={tone} />
+          <span className="status-dot" data-tone={tone} aria-hidden="true" />
           {label}
         </button>
       </Popover.Trigger>
@@ -128,7 +142,7 @@ export function StatusPopover({
           {health.isLoading && <LoadingBlock lines={4} />}
           {health.isError && (
             <p className="section-note">
-              The API is not reachable. Start the Flask server on port 5000.
+              S.O.B.E.R. can&apos;t be reached right now. Check your connection and try again.
             </p>
           )}
 

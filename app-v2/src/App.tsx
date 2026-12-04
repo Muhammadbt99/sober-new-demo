@@ -2,6 +2,8 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { Navigate, Route, Routes } from "react-router-dom";
 import { ChevronDown, ChevronUp, Info } from "lucide-react";
 
+import { ErrorBoundary } from "@/components/ErrorBoundary";
+import { MapUnavailable } from "@/components/MapUnavailable";
 import { TopBar } from "@/components/TopBar";
 import { TimeDock } from "@/components/TimeDock";
 import { ExplorePanel } from "@/features/explore/ExplorePanel";
@@ -50,6 +52,9 @@ const NO_HOTSPOTS: Hotspot[] = [];
 const NO_ROUTES: PlannedRoute[] = [];
 const NO_STOPS: SafeStop[] = [];
 
+const SHEET_STOPS = ["peek", "half", "full"] as const;
+type SheetStop = (typeof SHEET_STOPS)[number];
+
 function App() {
   return (
     <Routes>
@@ -66,6 +71,7 @@ function AppFrame() {
   const {
     state,
     update,
+    setTime,
     goTo,
     setPanel,
     setPoint,
@@ -75,8 +81,11 @@ function AppFrame() {
     swapEndpoints,
   } = useUrlState();
   const [presentStep, setPresentStep] = useState(0);
-  // On a phone the panel is a sheet that can be put away to reach the map.
-  const [sheetOpen, setSheetOpen] = useState(true);
+  // On a phone the panel is a sheet with three stops: a strip that leaves the
+  // map free, half the screen, or nearly all of it. It used to be on or off.
+  const [sheet, setSheet] = useState<SheetStop>("half");
+  // The route under the pointer, in the list or on the map, so each lights the other.
+  const [hoverRoute, setHoverRoute] = useState<number | null>(null);
   const worstSegmentAppliedRef = useRef(false);
   const [reveal, setReveal] = useState<RevealTarget | null>(null);
   const revealKeyRef = useRef(0);
@@ -125,7 +134,10 @@ function AppFrame() {
   const time = useMemo(() => ({ hour: state.hour, day: state.day }), [state.hour, state.day]);
   const inNyc = inNycBox(point);
 
-  const risk = useRisk(point, time);
+  // The score, its 24-hour trend and the stops belong to Explore. Asked for on
+  // every screen, they cost the planner a dozen requests it never showed.
+  const exploring = state.panel === "explore";
+  const risk = useRisk(point, time, exploring);
   // The whole NYC model surface (1,122 cells) for the hour. In the UAE the
   // global crash model's cells around the point; anywhere else, or against an
   // API without these endpoints, the sampled grid draws the estimate.
@@ -158,9 +170,8 @@ function AppFrame() {
   }, [baseCells, gapData.data, gapOn]);
   // Crash clusters near the point being explored (none outside New York).
   const hotspots = useHotspots(point);
-  const trend = useTrend(point, state.day);
+  const trend = useTrend(point, state.day, exploring);
   const health = useHealth();
-  const exploring = state.panel === "explore";
   const nearest = useNearestSafe(point, exploring);
   const locationAlerts = useLocationAlerts(point, exploring);
   const compare = useCompare(point, state.compare ?? point, time, exploring && Boolean(state.compare));
@@ -343,10 +354,23 @@ function AppFrame() {
     <div
       className="app-shell"
       data-present={state.present || undefined}
-      data-sheet={sheetOpen ? undefined : "closed"}
+      data-sheet={sheet}
       data-driving={drive ? "" : undefined}
     >
+      {/* First in the page: the keyboard need not cross the map and the top bar. */}
+      <button
+        type="button"
+        className="skip-link"
+        onClick={() => document.getElementById("panel")?.focus()}
+      >
+        Skip to the panel
+      </button>
       <div className="map-stage">
+        <ErrorBoundary
+          fallback={() => (
+            <MapUnavailable reason="The map stopped working." />
+          )}
+        >
         <MapCanvas
           point={point}
           cells={cells}
@@ -389,7 +413,10 @@ function AppFrame() {
           exploreMode={state.panel === "explore"}
           dangerLayer={gapOn ? null : dangerLayer}
           gapLayer={gapOn}
+          highlightRoute={state.panel === "plan" ? hoverRoute : null}
+          onHoverRoute={setHoverRoute}
         />
+        </ErrorBoundary>
       </div>
 
       <TopBar
@@ -412,15 +439,26 @@ function AppFrame() {
       )}
 
       {state.panel !== "method" && (
-        <button
-          type="button"
-          className="sheet-toggle"
-          aria-expanded={sheetOpen}
-          aria-label={sheetOpen ? "Hide panel" : "Show panel"}
-          onClick={() => setSheetOpen((open) => !open)}
-        >
-          {sheetOpen ? <ChevronDown size={15} /> : <ChevronUp size={15} />}
-        </button>
+        <div className="sheet-toggle" role="group" aria-label="Panel size">
+          <button
+            type="button"
+            aria-label="Make the panel smaller"
+            disabled={sheet === "peek"}
+            onClick={() => setSheet(SHEET_STOPS[Math.max(0, SHEET_STOPS.indexOf(sheet) - 1)]!)}
+          >
+            <ChevronDown size={16} aria-hidden="true" />
+          </button>
+          <button
+            type="button"
+            aria-label="Make the panel larger"
+            disabled={sheet === "full"}
+            onClick={() =>
+              setSheet(SHEET_STOPS[Math.min(SHEET_STOPS.length - 1, SHEET_STOPS.indexOf(sheet) + 1)]!)
+            }
+          >
+            <ChevronUp size={16} aria-hidden="true" />
+          </button>
+        </div>
       )}
 
       {state.panel === "explore" && (
@@ -464,7 +502,7 @@ function AppFrame() {
           trend={trend.data}
           hotspots={hotspots.data}
           health={health.data}
-          onHour={(hour) => update({ hour, seg: null })}
+          onHour={(hour) => setTime(hour, state.day, { seg: null })}
           onSelectHotspot={(spot) => {
             setSelectedStopKey(null);
             setPoint(spot, null);
@@ -540,10 +578,12 @@ function AppFrame() {
           }}
           scenario={state.scenario}
           onScenario={handleScenario}
-          onDeparture={(hour, day) => update({ hour, day, seg: null })}
+          onDeparture={(hour, day) => setTime(hour, day, { seg: null })}
           onPanel={handlePanel}
           selectedRoute={selectedRoute}
           selectedSegment={selectedSegment}
+          hoveredRoute={hoverRoute}
+          onHoverRoute={setHoverRoute}
           onSelectRoute={(index) => update({ route: index, seg: null })}
           onSelectSegment={(selection) =>
             // Clearing a segment must leave the chosen route alone. It used to
@@ -566,13 +606,17 @@ function AppFrame() {
           <TimeDock
             hour={state.hour}
             day={state.day}
-            onChange={(patch) => update({ ...patch, seg: null })}
+            // "Now" (or the current hour picked by hand) is kept as no time at
+            // all, so the trip stays on the current hour when the hour turns.
+            onChange={(patch) =>
+              setTime(patch.hour ?? state.hour, patch.day ?? state.day, { seg: null })
+            }
             sunMode={state.sunMode}
             onSunMode={(mode) => update({ sun: mode === "dock" ? "dock" : null })}
           />
 
           {gapOn ? (
-            <div className="map-legend" aria-label="Response gap legend">
+            <div className="map-legend" role="complementary" aria-label="Response gap legend">
               <span className="legend-title">Risk and distance to a hospital</span>
               {GAP_LEGEND.map((row) => (
                 <span key={row.id} className="legend-row">
@@ -581,12 +625,12 @@ function AppFrame() {
                 </span>
               ))}
               <span className="legend-row legend-note">
-                <Info size={9} />
+                <Info size={9} aria-hidden="true" />
                 straight line, not a drive
               </span>
             </div>
           ) : dangerLayer ? (
-            <div className="map-legend" aria-label={`${DANGER_META[dangerLayer]?.label ?? "Danger"} legend`}>
+            <div className="map-legend" role="complementary" aria-label={`${DANGER_META[dangerLayer]?.label ?? "Danger"} legend`}>
               <span className="legend-row legend-title">
                 {DANGER_META[dangerLayer]?.short ?? dangerLayer} vs a typical NYC hour
               </span>
@@ -601,12 +645,12 @@ function AppFrame() {
                 NOT ENOUGH DATA
               </span>
               <span className="legend-row legend-note">
-                <Info size={9} />
+                <Info size={9} aria-hidden="true" />
                 expected rate of this kind of crash
               </span>
             </div>
           ) : (
-            <div className="map-legend" aria-label="Risk legend">
+            <div className="map-legend" role="complementary" aria-label="Risk legend">
               {(["LOW", "MEDIUM", "HIGH", "CRITICAL"] as const).map((level) => (
                 <span key={level} className="legend-row">
                   <span
@@ -624,7 +668,7 @@ function AppFrame() {
                 NO MODEL
               </span>
               <span className="legend-row legend-note">
-                <Info size={9} />
+                <Info size={9} aria-hidden="true" />
                 hex = modeled cell-hour
               </span>
             </div>

@@ -99,6 +99,7 @@ export function TimeDock({
                 key={preset.label}
                 type="button"
                 className={cn("time-preset", hour === preset.hour && "is-active")}
+                aria-pressed={hour === preset.hour}
                 onClick={() => onChange({ hour: preset.hour })}
                 disabled={disabled}
               >
@@ -125,7 +126,6 @@ export function TimeDock({
                   aria-label={label}
                   onClick={() => onChange({ day: item.day })}
                   disabled={disabled}
-                  title={label}
                 >
                   <span className="day-letter">{DAY_SHORT[item.day]?.slice(0, 2)}</span>
                   <span className="day-date">{item.date}</span>
@@ -140,7 +140,7 @@ export function TimeDock({
               onClick={() => onChange({ hour: nowHour, day: nowDay })}
               disabled={disabled}
             >
-              <Clock3 size={11} />
+              <Clock3 size={11} aria-hidden="true" />
               Now
             </button>
             {onSunMode && (
@@ -148,16 +148,19 @@ export function TimeDock({
                 type="button"
                 className="now-button sun-button"
                 aria-pressed={sunMode === "dock"}
+                aria-describedby="sun-mode-help"
                 onClick={() => onSunMode(sunMode === "dock" ? "live" : "dock")}
                 disabled={disabled}
-                title={
-                  sunMode === "dock"
-                    ? "The sun and the day/night map follow the time on this dock. Press to follow the real clock."
-                    : "The sun and the day/night map follow the real clock. Press to make them follow the time on this dock."
-                }
               >
                 <Sun size={11} aria-hidden="true" />
-                Sun · {sunMode === "dock" ? "dock" : "live"}
+                <span className="now-label">Sun · {sunMode === "dock" ? formatHour(hour) : "live"}</span>
+                {/* Was a hover tooltip; now read out with the button, and the
+                    label itself says which clock the sun is on. */}
+                <span className="sr-only" id="sun-mode-help">
+                  {sunMode === "dock"
+                    ? "The sun and the day and night map follow the hour set here. Press to follow the real clock."
+                    : "The sun and the day and night map follow the real clock. Press to make them follow the hour set here."}
+                </span>
               </button>
             )}
           </div>

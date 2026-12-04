@@ -3,18 +3,23 @@ import {
   ArrowLeftRight,
   ArrowRight,
   BookOpen,
-  Info,
+  Clock3,
+  Cross,
+  ListOrdered,
   MapPin,
   Play,
-  ShieldCheck,
   Sparkles,
+  Wrench,
   X,
 } from "lucide-react";
 
 import { ErrorBlock, LoadingBlock, Notice } from "@/components/DataState";
+import { Disclosure } from "@/components/Disclosure";
+import { InfoTip } from "@/components/InfoTip";
 import { PlaceSearch } from "@/features/plan/PlaceSearch";
 import { DepartureStrip } from "@/features/plan/DepartureStrip";
-import { DriverCheckIn } from "@/features/plan/DriverCheckIn";
+import { CheckInNotices, DriverCheckIn } from "@/features/plan/DriverCheckIn";
+import { HelpDistance } from "@/features/plan/HelpDistance";
 import { NightPlan } from "@/features/plan/NightPlan";
 import { RouteCard } from "@/features/plan/RouteCard";
 import type { CheckIn } from "@/lib/checkin";
@@ -23,15 +28,19 @@ import type { Place } from "@/lib/api";
 import {
   BUCKET_COLORS,
   BUCKET_LABELS,
+  COVERAGE_LABEL,
   formatDateFor,
   formatCrashes,
   formatDistance,
+  formatDuration,
   formatHour,
   formatPercent,
   formatRate,
 } from "@/lib/risk";
 import { dangerMeta, formatRatio } from "@/lib/danger";
-import { fastestRoute } from "@/lib/routes";
+import { formatHelpKm, knownHelp } from "@/lib/help";
+import { useDepartures } from "@/lib/queries";
+import { fastestRoute, routeLabel } from "@/lib/routes";
 import type { SafeRouteResponse, RouteSegment } from "@/lib/contract";
 import { DEMO_TRIPS, type Panel } from "@/lib/use-url-state";
 
@@ -65,7 +74,15 @@ type PlanPanelProps = {
   onSelectRoute: (index: number) => void;
   onSelectSegment: (selection: SegmentSelection) => void;
   onDeparture: (hour: number, day: number) => void;
+  /** The route whose line the pointer is on, on the map. */
+  hoveredRoute?: number | null;
+  /** The pointer or the keyboard is on a route card (its index), or has left it (null). */
+  onHoverRoute?: (index: number | null) => void;
 };
+
+/** Rows shown in driving order before "Show all": a long trip has thousands. */
+const STRETCH_PAGE = 60;
+const NO_POINT = { lat: 0, lon: 0 };
 
 export function PlanPanel({
   origin,
@@ -93,8 +110,13 @@ export function PlanPanel({
   onSelectRoute,
   onSelectSegment,
   onDeparture,
+  hoveredRoute = null,
+  onHoverRoute,
 }: PlanPanelProps) {
   const [segmentOrder, setSegmentOrder] = useState<"worst" | "route">("worst");
+  // Text typed into a place field that has not been chosen from the list.
+  const [originTyped, setOriginTyped] = useState(false);
+  const [destinationTyped, setDestinationTyped] = useState(false);
   const [editingTrip, setEditingTrip] = useState(false);
   const [slowRoute, setSlowRoute] = useState(false);
   // Held here because the strip unmounts while the new hour's routes load. It
@@ -114,7 +136,10 @@ export function PlanPanel({
       : null;
   const bodyRef = useRef<HTMLDivElement | null>(null);
   const detailRef = useRef<HTMLDivElement | null>(null);
-  const canRun = Boolean(origin && destination);
+  const hasTrip = Boolean(origin && destination);
+  // A trip is not run while a field shows text that is not its place: the
+  // comparison would be for somewhere other than what is on screen.
+  const canRun = hasTrip && !originTyped && !destinationTyped;
   const showForm = !route || routeLoading || Boolean(routeError) || editingTrip;
   useEffect(() => {
     // A country-crossing trip takes a while. Say so, or it looks stuck.
@@ -139,7 +164,7 @@ export function PlanPanel({
 
   useEffect(() => {
     if (!selectedSegmentKey) return;
-    const frame = requestAnimationFrame(() => {
+    const show = () => {
       // Scroll only the panel body; scrollIntoView would also scroll ancestors.
       const body = bodyRef.current;
       const detail = detailRef.current;
@@ -147,22 +172,78 @@ export function PlanPanel({
       const top =
         detail.getBoundingClientRect().top -
         body.getBoundingClientRect().top +
-        body.scrollTop;
+        body.scrollTop -
+        // Clear of the recommendation bar pinned to the top of the panel.
+        (body.querySelector<HTMLElement>(".plan-decision")?.offsetHeight ?? 0) -
+        8;
       body.scrollTo({ top, behavior: "smooth" });
-    });
-    return () => cancelAnimationFrame(frame);
+    };
+    const frame = requestAnimationFrame(show);
+    // The stretches section may still be opening; go again once it has.
+    const settled = window.setTimeout(show, 320);
+    return () => {
+      cancelAnimationFrame(frame);
+      window.clearTimeout(settled);
+    };
   }, [selectedSegmentKey]);
   const selected = route?.routes[selectedRoute] ?? route?.routes[0];
   const fastest = fastestRoute(route?.routes ?? []);
   const maxExpected = Math.max(0, ...(route?.routes ?? []).map((item) => item.expected_crashes_total));
+  // Roads mostly outside the crash model are listed after the ranked ones.
+  const unrankedCount = (route?.routes ?? []).filter((item) => item.exposure_compared === false).length;
+  // A slower road near the line where its extra time is worth it (H-1): the
+  // fastest stays the default, and both roads are marked a close call.
+  const closeCallRoute = route?.recommendation.close_call ? (route.recommendation.close_call_route ?? null) : null;
+  // The same question the "When to leave" section asks, so its closed header
+  // can already say whether another hour is better.
+  const departures = useDepartures(
+    route?.origin ?? NO_POINT,
+    route?.destination ?? NO_POINT,
+    { hour, day },
+    selectedRoute,
+    departureFrom,
+    Boolean(route) && !routeLoading,
+  );
+  const better =
+    departures.data?.available && departures.data.verdict === "move"
+      ? departures.data.recommended
+      : null;
+  const leaveMeta = better
+    ? `${formatHour(better.hour)} is ${Math.round(departures.data?.reduction_percent ?? 0)}% lower`
+    : departures.data?.available
+      ? "no better hour nearby"
+      : departures.isLoading
+        ? "checking…"
+        : undefined;
+  const help = knownHelp(selected);
+  const helpMeta = !selected?.help
+    ? undefined
+    : !help
+      ? "not covered here"
+      : help.gap_km >= 1
+        ? `${formatHelpKm(help.gap_km)} high-risk and far`
+        : help.max_km < help.far_threshold_km
+          ? `within ${formatHelpKm(help.max_km)}`
+          : `up to ${formatHelpKm(help.max_km)}`;
+  const untyped = originTyped ? "origin" : destinationTyped ? "destination" : null;
 
   return (
-    <aside className="planner-panel panel" aria-label="Route planner">
+    <main id="panel" tabIndex={-1} className="planner-panel panel" aria-label="Route planner">
       <div className="panel-head">
         <div className="flex items-start justify-between gap-3">
           <div>
             <div className="eyebrow">Route planner / exposure</div>
             <h1 className="panel-title">Fastest is not the same as safest.</h1>
+            {/* All a phone shows when the sheet is down to its strip. */}
+            {route && selected && (
+              <p className="panel-peek">
+                {origin?.name ?? "Origin"} <span aria-hidden="true">→</span>{" "}
+                {destination?.name ?? "Destination"}
+                <span className="mono">
+                  {routeLabel(selected)} · {formatDuration(selected.duration_min)} on the map
+                </span>
+              </p>
+            )}
             {!route && (
               <p className="panel-subtitle">
                 Compare routes on exposure, not on average score.
@@ -180,7 +261,7 @@ export function PlanPanel({
             title={`Next demo trip: ${DEMO_TRIPS.map((trip) => trip.city).join(", ")}`}
             aria-label="Load the next demo trip"
           >
-            <Sparkles size={14} />
+            <Sparkles size={14} aria-hidden="true" />
           </button>
         </div>
       </div>
@@ -204,6 +285,7 @@ export function PlanPanel({
               placeholder="Times Square"
               value={origin}
               onSelect={onOrigin}
+              onDirtyChange={setOriginTyped}
             />
             <button
               type="button"
@@ -212,7 +294,7 @@ export function PlanPanel({
               onClick={() => onSwap(origin, destination)}
               disabled={!origin && !destination}
             >
-              <ArrowLeftRight size={13} />
+              <ArrowLeftRight size={13} aria-hidden="true" />
             </button>
             <PlaceSearch
               id="destination"
@@ -220,6 +302,7 @@ export function PlanPanel({
               placeholder="Barclays Center"
               value={destination}
               onSelect={onDestination}
+              onDirtyChange={setDestinationTyped}
             />
           </div>
 
@@ -230,12 +313,26 @@ export function PlanPanel({
                 {hour.toString().padStart(2, "0")}:00 / {formatDateFor(day, hour)}
               </span>
             </span>
-            <button type="submit" className="solid-button" disabled={!canRun || routeLoading}>
-              {routeLoading ? <LoadingBlock lines={1} className="button-loading" /> : <Play size={12} />}
-              {run ? "Refresh comparison" : "Compare routes"}
-              <ArrowRight size={12} />
+            <button
+              type="submit"
+              className="solid-button"
+              disabled={!canRun || routeLoading}
+              aria-describedby={untyped ? "planner-untyped" : undefined}
+            >
+              {routeLoading ? (
+                <LoadingBlock lines={1} className="button-loading" decorative />
+              ) : (
+                <Play size={12} aria-hidden="true" />
+              )}
+              {routeLoading ? "Comparing…" : run ? "Refresh comparison" : "Compare routes"}
+              <ArrowRight size={12} aria-hidden="true" />
             </button>
           </div>
+          {untyped && (
+            <p className="planner-untyped" id="planner-untyped">
+              Choose the {untyped} from the list before comparing.
+            </p>
+          )}
         </form>
         ) : (
           <div className="trip-summary">
@@ -262,7 +359,7 @@ export function PlanPanel({
         {!route && !routeLoading && !routeError && (
           <div className="plan-empty">
             <div className="plan-empty-mark">
-              <MapPin size={17} />
+              <MapPin size={17} aria-hidden="true" />
             </div>
             <strong>Two addresses. One honest comparison.</strong>
             <p>
@@ -270,7 +367,7 @@ export function PlanPanel({
               Every route is scored on the same model surface.
             </p>
             <button type="button" className="ghost-button" onClick={() => onScenario()}>
-              <Sparkles size={12} />
+              <Sparkles size={12} aria-hidden="true" />
               Load demo scenario
             </button>
             <div className="demo-cities" role="group" aria-label="Demo trips in other cities">
@@ -313,23 +410,111 @@ export function PlanPanel({
           />
         )}
 
-        {run && !canRun && (
+        {run && !hasTrip && (
           <Notice tone="warn" className="mt-4">
             Add both an origin and a destination before comparing routes.
           </Notice>
         )}
 
         {route && !routeLoading && (
-          <div className="space-y-3 pt-4">
-            <div className="recommendation-card">
+          <div className="plan-results">
+            {/* The decision stays in view while the detail scrolls under it. */}
+            <div className="plan-decision">
               <div className="recommendation-top">
                 <span className="eyebrow">Recommendation</span>
-                <span className="chip" title={`Routes came from ${route.routing_source}`}>
+                {closeCallRoute !== null && <span className="chip">close call</span>}
+                <span className="chip">
                   {route.total_routes} route{route.total_routes === 1 ? "" : "s"} scored
                 </span>
               </div>
               <p>{route.recommendation.text}</p>
+              {selected && (
+                <div className="plan-decision-row">
+                  <span className="plan-decision-road">
+                    <span className="eyebrow">On the map</span>
+                    <strong>
+                      {routeLabel(selected)} · {formatDuration(selected.duration_min)}
+                    </strong>
+                  </span>
+                  {selectedRoute !== route.recommended_route && (
+                    <button
+                      type="button"
+                      className="ghost-button"
+                      onClick={() => {
+                        onSelectRoute(route.recommended_route);
+                        onSelectSegment(null);
+                      }}
+                    >
+                      {closeCallRoute !== null ? "Show fastest" : "Show recommended"}
+                    </button>
+                  )}
+                  <button
+                    type="button"
+                    className="solid-button drive-start"
+                    onClick={() => onStartDrive(selected, selectedRoute)}
+                  >
+                    <Play size={13} aria-hidden="true" />
+                    Simulate drive
+                  </button>
+                </div>
+              )}
             </div>
+
+            <CheckInNotices value={checkIn} route={selected} origin={route.origin} />
+
+            <section aria-labelledby="plan-routes-heading">
+              <div className="section-heading">
+                <h2 id="plan-routes-heading">Routes</h2>
+                <span className="mono">
+                  {route.coverage === "context" ? "lowest estimated risk first" : "lowest crash exposure first"}
+                  {unrankedCount > 0 && ` · ${unrankedCount} not ranked`}
+                </span>
+              </div>
+              <p className={`traffic-note is-${trafficNote.kind} mono`}>
+                <span>{trafficNote.text}</span>
+                <InfoTip label="About these drive times">
+                  <p>{trafficNote.title}</p>
+                </InfoTip>
+              </p>
+              <div className="route-list">
+                {route.routes.map((item, index) => (
+                  <RouteCard
+                    key={`${item.rank}-${item.route_type}-${index}`}
+                    route={item}
+                    selected={index === selectedRoute}
+                    fastest={fastest}
+                    maxExpected={maxExpected}
+                    recommended={index === route.recommended_route}
+                    closeCall={
+                      closeCallRoute !== null && (index === closeCallRoute || index === route.recommended_route)
+                    }
+                    highlighted={index === hoveredRoute}
+                    onHover={(on) => onHoverRoute?.(on ? index : null)}
+                    onSelect={() => {
+                      onSelectRoute(index);
+                      onSelectSegment(null);
+                    }}
+                  />
+                ))}
+              </div>
+              {/* Under the list, not over it: the roads are what was asked for. */}
+              {route.coverage !== "context" && (
+                <p className="section-note route-list-note">
+                  Crash exposure adds up how many injury crashes the places on this route record at this hour. It compares routes. It is not your own chance of crashing.
+                </p>
+              )}
+            </section>
+
+            {route.warnings.map((warning) => (
+              <Notice key={warning} tone="warn">
+                {warning}
+              </Notice>
+            ))}
+            {(route.notes ?? []).map((note) => (
+              <Notice key={note} tone="info">
+                {note}.
+              </Notice>
+            ))}
 
             <NightPlan
               origin={route.origin}
@@ -345,159 +530,156 @@ export function PlanPanel({
               }}
             />
 
-            <DriverCheckIn
-              value={checkIn}
-              onChange={onCheckIn}
-              route={selected}
-              origin={route.origin}
-            />
+            <div className="tool-stack">
+              <Disclosure
+                title="When to leave"
+                icon={<Clock3 size={13} aria-hidden="true" />}
+                meta={leaveMeta}
+                // A real suggestion opens itself: it is the one thing here to act on.
+                openKey={better ? `${better.day_of_week}-${better.hour}` : null}
+              >
+                <DepartureStrip
+                  heading={false}
+                  origin={route.origin}
+                  destination={route.destination}
+                  hour={hour}
+                  day={day}
+                  routeIndex={selectedRoute}
+                  from={departureFrom}
+                  onDeparture={(nextHour, nextDay) => {
+                    setTakenDeparture({
+                      trip: tripKey,
+                      from: { hour, day },
+                      to: { hour: nextHour, day: nextDay },
+                    });
+                    onDeparture(nextHour, nextDay);
+                  }}
+                  onBack={() => {
+                    if (departureFrom) onDeparture(departureFrom.hour, departureFrom.day);
+                  }}
+                />
+              </Disclosure>
 
-            <div>
-              <div className="section-heading">
-                <span>Routes</span>
-                <span className="mono">
-                  {route.coverage === "context" ? "lowest estimated risk first" : "lowest crash exposure first"}
-                </span>
-              </div>
-              <p className={`traffic-note is-${trafficNote.kind} mono`} title={trafficNote.title}>
-                {trafficNote.text}
-              </p>
-              {route.coverage !== "context" && (
-                <p className="section-note">
-                  Crash exposure adds up how many injury crashes the places on this route record at this hour. It compares routes. It is not your own chance of crashing.
-                </p>
-              )}
-              <div className="route-list">
-                {route.routes.map((item, index) => (
-                  <RouteCard
-                    key={`${item.rank}-${item.route_type}-${index}`}
-                    route={item}
-                    selected={index === selectedRoute}
-                    fastest={fastest}
-                    maxExpected={maxExpected}
-                    recommended={index === route.recommended_route}
-                    onSelect={() => {
+              {selected?.help && (
+                <Disclosure
+                  title="If something goes wrong"
+                  icon={<Cross size={13} aria-hidden="true" />}
+                  meta={helpMeta}
+                >
+                  <HelpDistance
+                    heading={false}
+                    routes={route.routes}
+                    selected={selectedRoute}
+                    onSelect={(index) => {
                       onSelectRoute(index);
                       onSelectSegment(null);
                     }}
                   />
-                ))}
-              </div>
-            </div>
+                </Disclosure>
+              )}
 
-            {selected && (
-              <button
-                type="button"
-                className="solid-button drive-start"
-                onClick={() => onStartDrive(selected, selectedRoute)}
-              >
-                <Play size={13} aria-hidden="true" />
-                Start road simulation
-              </button>
-            )}
-
-            <DepartureStrip
-              origin={route.origin}
-              destination={route.destination}
-              hour={hour}
-              day={day}
-              routeIndex={selectedRoute}
-              from={departureFrom}
-              onDeparture={(nextHour, nextDay) => {
-                setTakenDeparture({
-                  trip: tripKey,
-                  from: { hour, day },
-                  to: { hour: nextHour, day: nextDay },
-                });
-                onDeparture(nextHour, nextDay);
-              }}
-              onBack={() => {
-                if (departureFrom) onDeparture(departureFrom.hour, departureFrom.day);
-              }}
-            />
-
-            {selected && (
-              <div>
-                <div className="section-heading">
-                  <span>
-                    {segmentOrder === "worst" ? "Riskiest stretches" : "Stretches in driving order"}
-                    <span className="section-subtle"> · {selected.route_type}</span>
-                  </span>
-                  <div className="mini-toggle" role="group" aria-label="Segment order">
-                    <button
-                      type="button"
-                      data-active={segmentOrder === "worst"}
-                      onClick={() => setSegmentOrder("worst")}
-                    >
-                      Riskiest
-                    </button>
-                    <button
-                      type="button"
-                      data-active={segmentOrder === "route"}
-                      onClick={() => setSegmentOrder("route")}
-                    >
-                      In order
-                    </button>
-                  </div>
-                </div>
-                <p className="section-note">
-                  One row per map cell the route crosses (about 0.7 km²), coloured as on the
-                  map. Select a row to find it.
-                </p>
-                {selectedSegment && (
-                  <div ref={detailRef}>
-                    <SegmentDetail
-                      segment={selected.segments[selectedSegment.segmentIndex]}
-                      index={selectedSegment.segmentIndex}
-                      onClose={() => onSelectSegment(null)}
-                    />
-                  </div>
-                )}
-                <SegmentList
-                  route={selected}
-                  estimated={selected.coverage === "context"}
-                  order={segmentOrder}
-                  selectedSegment={
-                    selectedSegment?.routeIndex === selectedRoute
-                      ? selectedSegment.segmentIndex
-                      : null
-                  }
-                  onSelect={(segmentIndex) =>
-                    onSelectSegment({ routeIndex: selectedRoute, segmentIndex })
-                  }
-                />
-              </div>
-            )}
-
-            {route.warnings.map((warning) => (
-              <Notice key={warning} tone="warn">
-                {warning}
-              </Notice>
-            ))}
-
-            <div className="planner-data-line">
-              <span className="chip">
-                <ShieldCheck size={9} />
-                {route.coverage.replaceAll("_", " ")}
-              </span>
-              <span className="chip">{route.recommendation.basis.replaceAll("_", " ")}</span>
-              {route.via_alternatives?.attempted && (
-                <span
-                  className="chip"
-                  title={`${route.via_alternatives.candidate_count} waypoints tried, ${route.via_alternatives.added} kept. Dropped: ${route.via_alternatives.rejected.duplicate} duplicate, ${route.via_alternatives.rejected.backtrack} doubled back, ${route.via_alternatives.rejected.too_long} too long.`}
+              {selected && (
+                <Disclosure
+                  title="Stretches of this road"
+                  icon={<ListOrdered size={13} aria-hidden="true" />}
+                  meta={`${selected.segments.length} · ${routeLabel(selected).toLowerCase()}`}
+                  // Picking a stretch on the map has to show it, so the section opens.
+                  openKey={selectedSegmentKey}
                 >
-                  <Info size={9} />
-                  {route.via_alternatives.added} of {route.via_alternatives.candidate_count} waypoint
-                  alternatives kept
-                </span>
+                  <div className="section-heading">
+                    <span>
+                      {segmentOrder === "worst" ? "Riskiest first" : "In driving order"}
+                    </span>
+                    <div className="mini-toggle" role="group" aria-label="Order of the stretches">
+                      <button
+                        type="button"
+                        data-active={segmentOrder === "worst"}
+                        aria-pressed={segmentOrder === "worst"}
+                        onClick={() => setSegmentOrder("worst")}
+                      >
+                        Riskiest
+                      </button>
+                      <button
+                        type="button"
+                        data-active={segmentOrder === "route"}
+                        aria-pressed={segmentOrder === "route"}
+                        onClick={() => setSegmentOrder("route")}
+                      >
+                        In order
+                      </button>
+                    </div>
+                  </div>
+                  <p className="section-note">
+                    One row per map cell the route crosses (about 0.7 km²), coloured as on the
+                    map. Select a row to find it.
+                  </p>
+                  {selectedSegment && (
+                    <div ref={detailRef}>
+                      <SegmentDetail
+                        segment={selected.segments[selectedSegment.segmentIndex]}
+                        index={selectedSegment.segmentIndex}
+                        onClose={() => onSelectSegment(null)}
+                      />
+                    </div>
+                  )}
+                  <SegmentList
+                    route={selected}
+                    estimated={selected.coverage === "context"}
+                    order={segmentOrder}
+                    selectedSegment={
+                      selectedSegment?.routeIndex === selectedRoute
+                        ? selectedSegment.segmentIndex
+                        : null
+                    }
+                    onSelect={(segmentIndex) =>
+                      onSelectSegment({ routeIndex: selectedRoute, segmentIndex })
+                    }
+                  />
+                </Disclosure>
               )}
-              {route.detour_synthesis.attempted && (
-                <span className="chip">
-                  <Info size={9} />
-                  detour synthesis {route.detour_synthesis.improved ? "improved" : "no gain"}
-                </span>
-              )}
-              {route.model_version && <span className="mono">model v{route.model_version}</span>}
+
+              <DriverCheckIn value={checkIn} onChange={onCheckIn} />
+
+              <Disclosure
+                title="How this was worked out"
+                icon={<Wrench size={13} aria-hidden="true" />}
+              >
+                <ul className="worked-out">
+                  <li>
+                    {route.total_routes} road{route.total_routes === 1 ? "" : "s"} scored (
+                    {COVERAGE_LABEL[route.coverage].toLowerCase()}). Routes came from{" "}
+                    <span className="mono">{route.routing_source}</span>.
+                  </li>
+                  <li>
+                    {route.recommendation.basis === "relative_risk_estimate"
+                      ? "Totals are relative risk for comparing these roads, not crash counts."
+                      : "Totals are injury crashes the places on each road record at this hour."}
+                  </li>
+                  {route.via_alternatives?.attempted && (
+                    <li>
+                      {route.via_alternatives.candidate_count} waypoints were tried to find more
+                      roads and {route.via_alternatives.added} gave a new one (
+                      {route.via_alternatives.rejected.duplicate} repeated a road,{" "}
+                      {route.via_alternatives.rejected.backtrack} doubled back,{" "}
+                      {route.via_alternatives.rejected.too_long} were too long).
+                    </li>
+                  )}
+                  {route.detour_synthesis.attempted && (
+                    <li>
+                      Only one road came back, so a detour round its riskiest stretch was sketched:{" "}
+                      {route.detour_synthesis.improved ? "it scored lower." : "it did not score lower."}
+                    </li>
+                  )}
+                  {(route.diagnostics ?? []).map((line) => (
+                    <li key={line}>{line}.</li>
+                  ))}
+                  {route.model_version && (
+                    <li>
+                      Model version <span className="mono">{route.model_version}</span>.
+                    </li>
+                  )}
+                </ul>
+              </Disclosure>
             </div>
           </div>
         )}
@@ -509,20 +691,21 @@ export function PlanPanel({
           className="ghost-button"
           onClick={() => {
             setEditingTrip(false);
-            if (canRun) onRun();
+            if (hasTrip) onRun();
             else onScenario();
           }}
+          disabled={hasTrip && !canRun}
         >
-          <Play size={11} />
-          {canRun ? "Run again" : "Load scenario"}
-          {!canRun && <ArrowRight size={11} />}
+          <Play size={11} aria-hidden="true" />
+          {hasTrip ? "Run again" : "Load scenario"}
+          {!hasTrip && <ArrowRight size={11} aria-hidden="true" />}
         </button>
         <button type="button" className="text-link" onClick={() => onPanel("method")}>
-          <BookOpen size={11} />
+          <BookOpen size={11} aria-hidden="true" />
           Measured gate
         </button>
       </div>
-    </aside>
+    </main>
   );
 }
 
@@ -548,7 +731,10 @@ function SegmentList({
             (b.segment.percentile ?? -1) - (a.segment.percentile ?? -1),
         )
       : entries;
-  const visible = order === "worst" ? sorted.slice(0, 12) : sorted;
+  const [showAll, setShowAll] = useState(false);
+  const visible =
+    order === "worst" ? sorted.slice(0, 12) : showAll ? sorted : sorted.slice(0, STRETCH_PAGE);
+  const farKm = route.help?.available ? route.help.far_threshold_km : 5;
 
   return (
     <div className="segment-list">
@@ -558,20 +744,25 @@ function SegmentList({
           type="button"
           className="segment-row"
           data-active={selectedSegment === index}
+          aria-pressed={selectedSegment === index}
           onClick={() => onSelect(index)}
         >
           <span
             className="segment-dot"
             style={{ background: BUCKET_COLORS[segment.bucket] }}
+            aria-hidden="true"
           />
           <span className="segment-main">
-            <span title={segment.cell ?? undefined}>{segment.street || `Stretch ${index + 1}`}</span>
+            <span>{segment.street || `Stretch ${index + 1}`}</span>
             <span className="segment-sub">
               {segment.from_km !== undefined && segment.to_km !== undefined
                 ? `km ${segment.from_km.toFixed(1)}–${segment.to_km.toFixed(1)} · `
                 : `${formatDistance(segment.length_m / 1000)} · `}
               {BUCKET_LABELS[segment.bucket]}
               {!estimated && ` · ${formatPercent(segment.percentile, 0)} percentile`}
+              {segment.hospital_km !== undefined && segment.hospital_km >= farKm && (
+                <span className="segment-far"> · {segment.hospital_km.toFixed(0)} km to a hospital</span>
+              )}
             </span>
           </span>
           <span className="segment-value mono">
@@ -580,6 +771,11 @@ function SegmentList({
           </span>
         </button>
       ))}
+      {order === "route" && sorted.length > STRETCH_PAGE && (
+        <button type="button" className="text-link" onClick={() => setShowAll((all) => !all)}>
+          {showAll ? `Show the first ${STRETCH_PAGE}` : `Show all ${sorted.length} stretches`}
+        </button>
+      )}
       {visible.length === 0 && (
         <p className="section-note">No route segments were scored.</p>
       )}
@@ -627,7 +823,7 @@ function SegmentDetail({
           </strong>
         </div>
         <button type="button" className="icon-button" onClick={onClose} aria-label="Close segment detail">
-          <X size={13} />
+          <X size={13} aria-hidden="true" />
         </button>
       </div>
 
@@ -738,20 +934,32 @@ function SegmentDangers({ groups }: { groups: NonNullable<RouteSegment["danger_t
     .sort((a, b) => (b.rate_ratio ?? 0) - (a.rate_ratio ?? 0));
   if (shown.length === 0) return null;
   return (
-    <div className="segment-dangers" aria-label="Kinds of crash on this stretch">
+    <div className="segment-dangers" role="group" aria-label="Kinds of crash on this stretch">
       {shown.map((group) => {
         const meta = dangerMeta(group.id);
         const Icon = meta.icon;
         return (
-          <span
+          <InfoTip
             key={group.id}
-            className="segment-danger"
-            data-high={(group.band_share_ratio ?? group.share_ratio ?? 0) >= 1.5 || undefined}
-            title={`${meta.label}: about ${formatRatio(group.rate_ratio)} the crashes of this kind in a typical NYC hour; ${formatRatio(group.band_share_ratio ?? group.share_ratio)} its usual share of crashes at this time of week`}
+            label="What this figure means"
+            className={
+              (group.band_share_ratio ?? group.share_ratio ?? 0) >= 1.5
+                ? "segment-danger is-high"
+                : "segment-danger"
+            }
+            trigger={
+              <>
+                <Icon size={11} style={{ color: meta.color }} aria-hidden="true" />
+                {meta.short} {formatRatio(group.rate_ratio)}
+              </>
+            }
           >
-            <Icon size={11} style={{ color: meta.color }} aria-hidden="true" />
-            {meta.short} {formatRatio(group.rate_ratio)}
-          </span>
+            <p>
+              {meta.label}: about {formatRatio(group.rate_ratio)} the crashes of this kind in a
+              typical NYC hour, and {formatRatio(group.band_share_ratio ?? group.share_ratio)} its
+              usual share of crashes at this time of week.
+            </p>
+          </InfoTip>
         );
       })}
     </div>

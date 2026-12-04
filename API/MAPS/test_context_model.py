@@ -343,8 +343,35 @@ def test_another_spelling_of_a_major_city_finds_it():
         {"name": "Makkah", "type": "neighbourhood", "lat": "27.14", "lon": "49.55", "display_name": "Makkah, Eastern Province, Saudi Arabia"},
     ]
     first = providers._rank_places("Makkah", online, 6)[0]
-    assert first["display_name"] == "Mecca, Saudi Arabia"
-    assert gazetteer.search("madinah")[0]["name"] == "Medina"
+    assert first["display_name"] == "Makkah, Saudi Arabia"
+    assert gazetteer.search("madinah")[0]["name"] == "Madinah"
+    # Either spelling, typed either way, is the one city, at the Haram.
+    for typed in ("Mecca", "makka", "Mekkah", "MAKKAH"):
+        found = gazetteer.search(typed)[0]
+        assert found["name"] == "Makkah" and found["lat"] == "21.4225" and found["lon"] == "39.8262"
+    assert gazetteer.search("medina")[0]["name"] == "Madinah"
+
+
+def test_a_live_result_under_another_spelling_is_the_same_city_not_a_second_row():
+    online = [
+        {"name": "Mecca", "type": "province", "lat": "21.420847", "lon": "39.826869", "display_name": "Mecca, Saudi Arabia"},
+        {"name": "Mecca", "type": "state", "lat": "21.6698063", "lon": "41.4996029", "display_name": "Mecca, Saudi Arabia"},
+        {"name": "Makkah", "type": "neighbourhood", "lat": "27.14", "lon": "49.55", "display_name": "Makkah, Eastern Province, Saudi Arabia"},
+    ]
+    ranked = providers._rank_places("makkah", online, 6)
+    assert ranked[0]["display_name"] == "Makkah, Saudi Arabia" and ranked[0]["lat"] == "21.420847"
+    # The province's centre, 170 km away in the mountains, is not offered as Makkah.
+    assert [place["lat"] for place in ranked] == ["21.420847", "27.14"]
+
+
+def test_the_kaaba_is_in_makkah_whatever_the_geocoders_say():
+    wrong = [
+        {"name": "Kaaba", "type": "peak", "lat": "50.902", "lon": "14.287", "display_name": "Kaaba, Bad Schandau, Germany"},
+    ]
+    first = providers._rank_places("Kaaba", wrong, 6)[0]
+    assert first["name"] == "Masjid al-Haram" and first["display_name"].endswith("Makkah, Saudi Arabia")
+    assert (first["lat"], first["lon"]) == ("21.4225", "39.8262")
+    assert gazetteer.search("masjid al haram")[0]["type"] == "landmark"
 
 
 def test_place_search_prefers_a_live_geocoder(monkeypatch, client):

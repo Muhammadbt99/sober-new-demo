@@ -84,7 +84,7 @@ function GroupRow({
       <div className="danger-row is-thin">
         <div className="danger-line">
           {icon}
-          <span className="danger-name" title={group.label}>
+          <span className="danger-name">
             {meta.short}
             {flagged && <span className="danger-flag">your check-in</span>}
           </span>
@@ -99,7 +99,7 @@ function GroupRow({
     <details className="danger-row" data-call={call ?? undefined}>
       <summary className="danger-line">
         {icon}
-        <span className="danger-name" title={group.label}>
+        <span className="danger-name">
             {meta.short}
             {flagged && <span className="danger-flag">your check-in</span>}
           </span>
@@ -198,6 +198,7 @@ export function DangerProfileCard({
             type="button"
             className="chip"
             data-active={layer === null || undefined}
+            aria-pressed={layer === null}
             onClick={() => onLayer(null)}
           >
             Overall risk
@@ -208,7 +209,8 @@ export function DangerProfileCard({
               type="button"
               className="chip"
               data-active={layer === id || undefined}
-              title={`Colour the map by ${dangerMeta(id).label.toLowerCase()}`}
+              aria-pressed={layer === id}
+              aria-label={`Colour the map by ${dangerMeta(id).label.toLowerCase()}`}
               onClick={() => onLayer(layer === id ? null : id)}
             >
               {dangerMeta(id).short}

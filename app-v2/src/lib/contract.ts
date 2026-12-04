@@ -507,8 +507,36 @@ export const RouteSegment = z.object({
   danger_types: DangerCompact.optional(),
   /** Which model scored a stretch outside NYC ("global_model" in the UAE). */
   method: z.string().optional(),
+  /** Straight-line km from the stretch's middle to the nearest mapped hospital (NYC and UAE only). */
+  hospital_km: z.number().optional(),
 });
 export type RouteSegment = z.infer<typeof RouteSegment>;
+
+/**
+ * If something goes wrong on this route, how far away is help? Straight-line
+ * distance to the nearest mapped hospital; information only, never part of a
+ * score or the recommendation.
+ */
+export const RouteHelp = z.union([
+  z.object({ available: z.literal(false), reason: z.string() }),
+  z.object({
+    available: z.literal(true),
+    /** Share of the route's length the hospital lists cover (0..1). */
+    coverage: z.number(),
+    max_km: z.number(),
+    max_at_km: z.number().nullable().optional(),
+    max_street: z.string().nullable().optional(),
+    /** km of route at least `far_threshold_km` from a hospital. */
+    far_km: z.number(),
+    longest_far_km: z.number(),
+    /** km both far from a hospital and at or above `high_percentile`. */
+    gap_km: z.number(),
+    far_threshold_km: z.number(),
+    high_percentile: z.number(),
+    note: z.string(),
+  }),
+]);
+export type RouteHelp = z.infer<typeof RouteHelp>;
 
 export const RouteWaypoint = z.object({
   lat: z.number(),
@@ -548,6 +576,11 @@ export const Route = z.object({
   coverage: Coverage,
   covered_length_m: z.number(),
   uncovered_length_m: z.number(),
+  /**
+   * False when too much of the route is outside the crash model to rank its
+   * exposure against the others: unscored distance counts as no crashes.
+   */
+  exposure_compared: z.boolean().optional(),
   data_quality: DataQuality,
   model_version: z.string().nullable(),
   provider: z.string().optional(),
@@ -558,6 +591,7 @@ export const Route = z.object({
   detour_center_cell: z.string().optional(),
   bars: z.string().optional(),
   highest_risk_segment: RouteSegment.nullable().optional(),
+  help: RouteHelp.optional(),
 });
 export type Route = z.infer<typeof Route>;
 
@@ -723,13 +757,25 @@ export const SafeRouteResponse = z.object({
   coverage: Coverage,
   detour_synthesis: DetourSynthesis,
   via_alternatives: ViaAlternatives.optional(),
+  /** What the answer is missing, for the person planning the trip. */
   warnings: z.array(z.string()),
+  /** Facts about the answer worth knowing (which model scored it); not faults. */
+  notes: z.array(z.string()).optional(),
+  /** How the list of roads was put together; shown behind "How this was worked out". */
+  diagnostics: z.array(z.string()).optional(),
   recommendation: z.object({
     text: z.string(),
     risk_reduction: z.number(),
     risk_reduction_percent: z.number(),
     detour_improved: z.boolean(),
     basis: z.string(),
+    /**
+     * A slower road sits near the line where its extra time is worth it, so the
+     * advice is "either is fair", not a verdict. The recommended road stays the
+     * fastest; `close_call_route` is the other one.
+     */
+    close_call: z.boolean().optional(),
+    close_call_route: z.number().nullable().optional(),
   }),
   routes: z.array(Route),
 });

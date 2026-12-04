@@ -1,0 +1,81 @@
+/* "If something goes wrong": distance from the selected road to a mapped hospital. */
+.help-distance {
+  border: 1px solid rgba(255, 122, 122, 0.3);
+  border-radius: 10px;
+  background: rgba(160, 60, 60, 0.1);
+  padding: 11px 12px;
+}
+
+.help-distance.is-quiet {
+  border-color: var(--color-line);
+  background: transparent;
+  padding: 7px 12px;
+}
+
+.help-distance-head {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  color: var(--color-ink);
+}
+
+.help-distance-head strong {
+  font-size: 13.5px;
+}
+
+.help-distance-head span {
+  margin-left: auto;
+  color: var(--color-muted);
+  font-size: 12px;
+  letter-spacing: 0.06em;
+  text-transform: uppercase;
+}
+
+.help-distance-lead,
+.help-distance-gap,
+.help-distance-note {
+  margin: 7px 0 0;
+  font-size: 13px;
+  line-height: 1.4;
+}
+
+.help-distance-lead {
+  color: var(--color-ink);
+}
+
+.help-distance-gap {
+  color: #ffb3a8;
+}
+
+.help-distance-note {
+  color: var(--color-muted);
+  font-size: 12.5px;
+}
+
+.help-distance.is-quiet .help-distance-note {
+  margin: 0;
+}
+
+.help-distance-switch {
+  display: block;
+  width: 100%;
+  margin-top: 9px;
+  border: 1px solid rgba(255, 122, 122, 0.35);
+  border-radius: 7px;
+  background: rgba(255, 122, 122, 0.08);
+  padding: 7px 9px;
+  color: var(--color-ink);
+  font-size: 13px;
+  line-height: 1.35;
+  text-align: left;
+  cursor: pointer;
+}
+
+.help-distance-switch:hover,
+.help-distance-switch:focus-visible {
+  background: rgba(255, 122, 122, 0.16);
+}
+
+.segment-far {
+  color: #ffb3a8;
+}

@@ -64,10 +64,11 @@ export const queryKeys = {
     ["location-alerts", point.lat.toFixed(4), point.lon.toFixed(4)] as const,
 };
 
-export function useRisk(point: Point, time: TimeParams) {
+export function useRisk(point: Point, time: TimeParams, enabled = true) {
   return useQuery({
     queryKey: queryKeys.risk(point, time),
     queryFn: ({ signal }) => api.risk(point, time, signal),
+    enabled,
     staleTime: 30_000,
   });
 }
@@ -132,10 +133,11 @@ export function useGlobalSurface(point: Point, time: TimeParams, enabled = true,
   });
 }
 
-export function useTrend(point: Point, day: number) {
+export function useTrend(point: Point, day: number, enabled = true) {
   return useQuery({
     queryKey: queryKeys.trend(point, day),
     queryFn: ({ signal }) => api.trend(point, day, signal),
+    enabled,
     staleTime: 60_000,
   });
 }

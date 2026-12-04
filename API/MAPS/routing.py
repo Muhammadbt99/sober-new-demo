@@ -7,7 +7,7 @@ providers and returns the first usable answer.
 
 Chain order (a provider is skipped when it is not configured):
 
-    1. osrm-public       OSRM_BASE_URL (default http://router.project-osrm.org)
+    1. osrm-public       OSRM_BASE_URL (default https://router.project-osrm.org)
     2. osrm-fossgis      https://routing.openstreetmap.de/routed-car  (keyless)
     3. valhalla-fossgis  https://valhalla1.openstreetmap.de/route      (keyless)
     4. brouter           https://brouter.de/brouter                    (keyless)
@@ -89,7 +89,8 @@ LOG = logging.getLogger(__name__)
 
 USER_AGENT = "SOBER-Project/1.0 (routing fallback)"
 
-DEFAULT_OSRM_BASE_URL = "http://router.project-osrm.org"
+# HTTPS: a trip's start and end travel in the URL.
+DEFAULT_OSRM_BASE_URL = "https://router.project-osrm.org"
 FOSSGIS_OSRM_BASE_URL = "https://routing.openstreetmap.de/routed-car"
 VALHALLA_URL = "https://valhalla1.openstreetmap.de/route"
 BROUTER_URL = "https://brouter.de/brouter"

@@ -13,6 +13,7 @@ from __future__ import annotations
 import json
 import os
 import threading
+import time
 from collections import OrderedDict
 from dataclasses import dataclass
 
@@ -274,6 +275,28 @@ class GlobalModel:
             for region in self.regions.values():
                 region.slot(hour, rel_dow(day, region.region.weekend_start))
 
+    def warm_week(self, pause_s: float = 0.05) -> None:
+        """Predict every hour of the week for every region, in the background.
+
+        A new hour scores all 34,000 UAE cells at once, about two seconds, so
+        scrubbing the hour in Dubai paused at every step. Once all 168 are kept
+        (23 MB) every hour is instant. The pause lets requests in between.
+        """
+        if not self.available:
+            return
+        from datetime import datetime
+
+        now = datetime.now()
+        # The hours around now first: they are the ones asked for next.
+        order = sorted(
+            ((hour, day) for day in range(7) for hour in range(24)),
+            key=lambda slot: (abs(slot[1] - now.weekday()) % 6, abs(slot[0] - now.hour)),
+        )
+        for hour, day in order:
+            for region in self.regions.values():
+                region.slot(hour, rel_dow(day, region.region.weekend_start))
+            time.sleep(pause_s)
+
     @property
     def version(self) -> str | None:
         return self.metadata.get("version")
@@ -312,12 +335,41 @@ class GlobalModel:
         region, row = found
         return self._answer(region, row, int(hour), int(day_of_week), road=road)
 
-    def _answer(self, region: RegionModel, row: int, hour: int, day_of_week: int, *, road: dict | None = None) -> dict:
+    def score_day(self, lat: float, lon: float, day_of_week: int) -> list[dict] | None:
+        """``score`` at each hour of one day, from a single prediction.
+
+        Asking ``score`` 24 times predicts every cell of the region at each new
+        hour, 10 to 16 seconds for the 24-hour chart. One cell's day is the
+        same model on the same inputs, in about 10 ms.
+        """
+        found = self.region_at(lat, lon)
+        if found is None:
+            return None
+        region, row = found
+        rel_day = rel_dow(day_of_week, region.region.weekend_start)
+        # float32 and clipped, exactly as ``RegionModel.slot`` keeps them.
+        rates = np.clip(region.week(row)[rel_day], 1e-9, None).astype(np.float32)
+        return [
+            self._answer(region, row, hour, int(day_of_week), rate=float(rates[hour]))
+            for hour in range(24)
+        ]
+
+    def _answer(
+        self,
+        region: RegionModel,
+        row: int,
+        hour: int,
+        day_of_week: int,
+        *,
+        road: dict | None = None,
+        rate: float | None = None,
+    ) -> dict:
         from context_model import CELL_AREA_KM2, REFERENCE_RATE
         from crash_model.model import action_for_band, nightlife_points, points_from_percentile, risk_band
 
         rel_day = rel_dow(day_of_week, region.region.weekend_start)
-        rate = float(region.slot(hour, rel_day)[row])
+        if rate is None:
+            rate = float(region.slot(hour, rel_day)[row])
         percentile = float(region.percentile(rate))
         cells = region.table
         record = cells.iloc[row]

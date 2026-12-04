@@ -76,6 +76,8 @@ def provider_status() -> dict:
     }
 
 NOMINATIM = "https://nominatim.openstreetmap.org"
+#: The longest a call waits its turn for Nominatim before giving up.
+NOMINATIM_QUEUE_S = 3.0
 _nominatim_gate = threading.Lock()
 _nominatim_last = [0.0]
 
@@ -84,13 +86,26 @@ def _nominatim(path: str, params: dict) -> object | None:
     """One Nominatim call, never more than one per second (its usage policy)."""
     if not BREAKERS["nominatim"].allow():
         return None
-    with _nominatim_gate:
+    # Give up rather than queue for long. Callers stop waiting after a few
+    # seconds but their threads would not: with Photon down, every search left
+    # one more thread in this line, each a second behind the last.
+    if not _nominatim_gate.acquire(timeout=NOMINATIM_QUEUE_S):
+        return None
+    try:
         wait_s = 1.05 - (time.time() - _nominatim_last[0])
         if wait_s > 0:
             time.sleep(wait_s)
         _nominatim_last[0] = time.time()
+    finally:
+        _nominatim_gate.release()
     try:
-        response = _http().get(f"{NOMINATIM}/{path}", params={**params, "format": "jsonv2"}, timeout=(CONNECT_S, TIMEOUT_S))
+        response = _http().get(
+            f"{NOMINATIM}/{path}",
+            # English names, as Photon is asked for. Without it a search typed in
+            # English came back in the local script: "Riyadh" as "الرياض".
+            params={**params, "format": "jsonv2", "accept-language": "en"},
+            timeout=(CONNECT_S, TIMEOUT_S),
+        )
         response.raise_for_status()
         data = response.json()
     except Exception:  # noqa: BLE001 - optional data
@@ -619,6 +634,9 @@ _search_cache = TTLCache(24 * 3600, limit=2000)
 SEARCH_HEDGE_S = 1.2
 #: The most a search waits after that for either of them.
 SEARCH_DEADLINE_S = 3.5
+#: The same two waits when the offline list already has the place by name.
+SEARCH_KNOWN_HEDGE_S = 0.5
+SEARCH_KNOWN_DEADLINE_S = 0.7
 
 
 def _photon_place(feature: dict) -> dict | None:
@@ -711,23 +729,35 @@ def _rank_places(text: str, places: list[dict], limit: int) -> list[dict]:
     if major:
         city = major[0]
         lat, lon = float(city["lat"]), float(city["lon"])
+        # The live geocoders may know the place by another spelling ("Mecca").
         near = next(
             (place for place in ranked
-             if gazetteer._fold(str(place.get("name") or "")) == known
+             if gazetteer.canonical(str(place.get("name") or "")) == known
              and haversine_km(lat, lon, float(place["lat"]), float(place["lon"])) <= 25.0),
             None,
         )
         if near is not None:
             ranked.remove(near)
+            if gazetteer._fold(str(near.get("name") or "")) != known:
+                # The same place under its listed name, so "Makkah" finds Makkah.
+                near = {**near, "name": city["name"], "display_name": city["display_name"]}
             ranked.insert(0, near)
         else:
             ranked.insert(0, city)
+
+    def label_of(place: dict) -> str:
+        """What a row reads as, with other spellings of its name counted as one."""
+        name = str(place.get("name") or "")
+        shown = str(place.get("display_name") or name)
+        rest = shown[len(name):] if name and shown.startswith(name) else f", {shown}"
+        return gazetteer.canonical(name) + gazetteer._fold(rest)
+
     # A city and its province often share a name, so two rows would read the
     # same and one drops a pin in the middle of the province. Keep the better.
     seen: set[str] = set()
     unique = []
     for place in ranked:
-        label = gazetteer._fold(str(place.get("display_name") or place.get("name") or ""))
+        label = label_of(place)
         if label not in seen:
             seen.add(label)
             unique.append(place)
@@ -756,19 +786,26 @@ def search_places(text: str, limit: int = 6) -> list[dict] | None:
     cached = _search_cache.get(key)
     if cached is not None:
         return cached
+    # A major city typed by name is already known offline, so the geocoders get
+    # a short wait: they add detail, and "Jeddah" should not take three seconds
+    # because one of them is slow today.
+    known = gazetteer.canonical(text)
+    listed = any(gazetteer._fold(place["name"]) == known for place in gazetteer.search(text, 3))
+    hedge_s = SEARCH_KNOWN_HEDGE_S if listed else SEARCH_HEDGE_S
+    wait_s = SEARCH_KNOWN_DEADLINE_S if listed else SEARCH_DEADLINE_S
     pool = ThreadPoolExecutor(max_workers=2)
     found = None
     answered = False
     try:
         photon = pool.submit(_search_photon, text, limit)
-        done, _ = wait([photon], timeout=SEARCH_HEDGE_S)
+        done, _ = wait([photon], timeout=hedge_s)
         if photon in done:
             found = photon.result()
             answered = found is not None
         if not found:
             waiting = [photon] if photon not in done else []
             waiting.append(pool.submit(_search_nominatim, text, limit))
-            deadline = time.time() + SEARCH_DEADLINE_S
+            deadline = time.time() + wait_s
             while waiting and not found and time.time() < deadline:
                 done, _ = wait(waiting, timeout=max(0.0, deadline - time.time()), return_when="FIRST_COMPLETED")
                 for future in done:

@@ -4,6 +4,9 @@ refused connections from the demo machine on 2026-11-03).
 
 Coordinates are city centres, to about 100 m. Names match without accents or
 case, on a word prefix: "sao" finds Sao Paulo, "rio" finds Rio de Janeiro.
+
+A few landmarks are listed too, where the open geocoders get a famous place
+badly wrong: "Kaaba" used to come back as a hill in Germany.
 """
 from __future__ import annotations
 
@@ -66,8 +69,10 @@ CITIES: list[tuple[str, str, str, float, float]] = [
     ("Doha", "QA", "Qatar", 25.2854, 51.5310),
     ("Riyadh", "SA", "Saudi Arabia", 24.7136, 46.6753),
     ("Jeddah", "SA", "Saudi Arabia", 21.4858, 39.1925),
-    ("Mecca", "SA", "Saudi Arabia", 21.3891, 39.8579),
-    ("Medina", "SA", "Saudi Arabia", 24.4672, 39.6024),
+    # Official English spellings, centred on the two mosques: the old point for
+    # Makkah was 5 km south-east of the Haram, out by Al Aziziyah.
+    ("Makkah", "SA", "Saudi Arabia", 21.4225, 39.8262),
+    ("Madinah", "SA", "Saudi Arabia", 24.4672, 39.6111),
     ("Kuwait City", "KW", "Kuwait", 29.3759, 47.9774),
     ("Manama", "BH", "Bahrain", 26.2285, 50.5860),
     ("Muscat", "OM", "Oman", 23.5880, 58.3829),
@@ -97,14 +102,38 @@ CITIES: list[tuple[str, str, str, float, float]] = [
 ]
 
 
-#: Other spellings of a listed city: open map data often has only one of them.
+# name, ISO 3166-1 alpha-2, where it is, lat, lon
+LANDMARKS: list[tuple[str, str, str, float, float]] = [
+    ("Masjid al-Haram", "SA", "Makkah, Saudi Arabia", 21.4225, 39.8262),
+    ("Prophet's Mosque", "SA", "Madinah, Saudi Arabia", 24.4672, 39.6111),
+]
+
+#: Other spellings of a listed place: open map data often has only one of them.
 ALIASES = {
-    "makkah": "mecca",
-    "makka": "mecca",
-    "makkah al mukarramah": "mecca",
-    "madinah": "medina",
-    "al madinah": "medina",
-    "al madinah al munawwarah": "medina",
+    "mecca": "makkah",
+    "makka": "makkah",
+    "mekka": "makkah",
+    "mekkah": "makkah",
+    "makkah al mukarramah": "makkah",
+    "medina": "madinah",
+    "madina": "madinah",
+    "al madinah": "madinah",
+    "al madinah al munawwarah": "madinah",
+    "kaaba": "masjid al-haram",
+    "kaabah": "masjid al-haram",
+    "kabah": "masjid al-haram",
+    "al kaaba": "masjid al-haram",
+    "masjid al haram": "masjid al-haram",
+    "al masjid al haram": "masjid al-haram",
+    "al haram": "masjid al-haram",
+    "haram makkah": "masjid al-haram",
+    "grand mosque makkah": "masjid al-haram",
+    "grand mosque of mecca": "masjid al-haram",
+    "prophets mosque": "prophet's mosque",
+    "masjid nabawi": "prophet's mosque",
+    "masjid an nabawi": "prophet's mosque",
+    "al masjid an nabawi": "prophet's mosque",
+    "masjid al nabawi": "prophet's mosque",
 }
 
 
@@ -130,7 +159,8 @@ def search(text: str, limit: int = 6) -> list[dict]:
     if len(query) < 2:
         return []
     found = []
-    for name, iso2, country, lat, lon in CITIES:
+    places = [(row, "city") for row in CITIES] + [(row, "landmark") for row in LANDMARKS]
+    for (name, iso2, country, lat, lon), kind in places:
         folded = _fold(name)
         haystack = f"{folded} {_fold(country)}"
         if folded.startswith(query) or any(word.startswith(query) for word in folded.split()) or (
@@ -143,7 +173,7 @@ def search(text: str, limit: int = 6) -> list[dict]:
                     "name": name,
                     "lat": f"{lat:.4f}",
                     "lon": f"{lon:.4f}",
-                    "type": "city",
+                    "type": kind,
                     "source": "offline",
                 }
             )

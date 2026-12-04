@@ -47,13 +47,22 @@ class TestSafeRouteEndpoint:
         That is the PRD's "ranked by expected harm". It is not the order of
         ``average_risk``: a long route through quiet cells can have a lower
         average score and still expose the driver to more crashes in total.
+
+        Only routes whose exposure can be compared are ranked (audit A-27): a
+        road mostly outside the crash model counts too little. Those come first;
+        the rest follow. This trip ends in New Jersey, outside the model.
         """
         response = client.get('/safe_route?olat=40.7580&olon=-73.9855&dlat=40.6892&dlon=-74.0445')
         data = response.get_json()
         routes = data.get("routes", [])
         if len(routes) > 1:
-            totals = [r["expected_crashes_total"] for r in routes]
+            ranked = [r for r in routes if r.get("exposure_compared", True)]
+            totals = [r["expected_crashes_total"] for r in ranked]
             assert totals == sorted(totals)
+            assert routes[:len(ranked)] == ranked
+            # The roads left out of the ranking follow, quickest first.
+            minutes = [r["duration_min"] or float("inf") for r in routes[len(ranked):]]
+            assert minutes == sorted(minutes)
             assert [r["rank"] for r in routes] == list(range(1, len(routes) + 1))
     
     def test_safe_route_has_recommendation(self, client):

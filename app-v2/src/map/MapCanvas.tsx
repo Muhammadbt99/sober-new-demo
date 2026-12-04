@@ -30,6 +30,7 @@ import { cn } from "@/lib/utils";
 import { LABEL_LAYERS } from "@/map/basemap-style";
 import { applyBasemapTheme, themedStyle, type MapTheme } from "@/map/theme";
 import { DriveMode, type DriveTrip } from "@/features/drive/DriveMode";
+import { MapUnavailable } from "@/components/MapUnavailable";
 
 // Off during a drive: the road and its own colours are the whole picture.
 const DRIVE_HIDDEN_LAYERS = [
@@ -39,6 +40,8 @@ const DRIVE_HIDDEN_LAYERS = [
   "hotspots-dots",
   "route-alt-casing",
   "route-alt-line",
+  "route-hover-casing",
+  "route-hover-line",
   "safe-stops-dots",
 ];
 
@@ -58,6 +61,10 @@ const SELECTED_LINE = "selected-segment-line";
 // Routes other than the selected one: a quiet dashed line you can click.
 const ALT_CASING = "route-alt-casing";
 const ALT_LINE = "route-alt-line";
+// The route whose card (or own line) the pointer is on: drawn solid, so a
+// card in the list and a line on the map can be matched at a glance.
+const HOVER_CASING = "route-hover-casing";
+const HOVER_LINE = "route-hover-line";
 const STOP_SOURCE = "safe-stops";
 const STOP_LAYER = "safe-stops-dots";
 const NIGHT_SOURCE = "night-side";
@@ -115,6 +122,16 @@ function hexOpacity(uncovered: number, covered: number): ExpressionSpecification
 
 // Must be set before the first Map is constructed; the worker pool is global.
 maplibregl.setWorkerUrl(maplibreWorkerUrl);
+
+/** The map draws with WebGL; some browsers and remote desktops have none. */
+function webglSupported(): boolean {
+  try {
+    const canvas = document.createElement("canvas");
+    return Boolean(canvas.getContext("webgl2") ?? canvas.getContext("webgl"));
+  } catch {
+    return false;
+  }
+}
 
 let protocolReady = false;
 
@@ -204,6 +221,10 @@ type MapCanvasProps = {
   /** The route being driven in the road simulation, if any. */
   drive?: DriveTrip | null;
   onDriveEnd?: () => void;
+  /** A route to draw solid because its card is hovered or focused. */
+  highlightRoute?: number | null;
+  /** The pointer is on a route's line or chip (its index), or has left it (null). */
+  onHoverRoute?: (routeIndex: number | null) => void;
 };
 
 type FeatureCollection = {
@@ -815,6 +836,8 @@ export function MapCanvas({
   gapLayer = false,
   drive = null,
   onDriveEnd = () => {},
+  highlightRoute = null,
+  onHoverRoute,
 }: MapCanvasProps) {
   const containerRef = useRef<HTMLDivElement | null>(null);
   const mapRef = useRef<MapLibreMap | null>(null);
@@ -822,6 +845,8 @@ export function MapCanvas({
   const chipMarkersRef = useRef<maplibregl.Marker[]>([]);
   const compareMarkersRef = useRef<maplibregl.Marker[]>([]);
   const [ready, setReady] = useState(false);
+  /** Set when the map cannot be drawn at all; the panels carry on without it. */
+  const [unavailable, setUnavailable] = useState(false);
   const [satellite, setSatellite] = useState(false);
   const sunTimeRef = useRef(sunTime);
   sunTimeRef.current = sunTime;
@@ -831,6 +856,7 @@ export function MapCanvas({
     onMapClick,
     onSelectRoute,
     onSelectStop,
+    onHoverRoute,
   });
   callbacksRef.current = {
     onSelectCell,
@@ -838,6 +864,7 @@ export function MapCanvas({
     onMapClick,
     onSelectRoute,
     onSelectStop,
+    onHoverRoute,
   };
   const pickingRef = useRef(picking);
   pickingRef.current = picking;
@@ -867,8 +894,14 @@ export function MapCanvas({
 
   useEffect(() => {
     if (!containerRef.current || mapRef.current) return;
+    if (!webglSupported()) {
+      setUnavailable(true);
+      return;
+    }
     ensurePmtilesProtocol();
-    const map = new maplibregl.Map({
+    let map: MapLibreMap;
+    try {
+      map = new maplibregl.Map({
       container: containerRef.current,
       // Start in the day palette: the opening shot is the globe, where the
       // night side is drawn by the shadow layer rather than by the palette.
@@ -884,7 +917,13 @@ export function MapCanvas({
       // otherwise render four times the pixels for no visible gain.
       pixelRatio: Math.min(window.devicePixelRatio || 1, 2),
       refreshExpiredTiles: false,
-    });
+      });
+    } catch (error) {
+      // WebGL can be present and still refuse a context (a blocked GPU).
+      console.error("[S.O.B.E.R] the map could not start", error);
+      setUnavailable(true);
+      return;
+    }
     mapRef.current = map;
     devLog("map:create", {
       width: containerRef.current.clientWidth,
@@ -950,7 +989,7 @@ export function MapCanvas({
     );
 
     map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "bottom-right");
-    map.addControl(new maplibregl.ScaleControl({ unit: "imperial", maxWidth: 90 }), "bottom-right");
+    map.addControl(new maplibregl.ScaleControl({ unit: "metric", maxWidth: 90 }), "bottom-right");
     map.addControl(
       // Each source declares its own attribution, so the control collects the
       // local extract and the global planet credits without duplicating either.
@@ -1088,6 +1127,23 @@ export function MapCanvas({
           "line-dasharray": [1.6, 1.2],
         },
       });
+      // Nothing matches -1: the layers stay empty until a card is hovered.
+      map.addLayer({
+        id: HOVER_CASING,
+        type: "line",
+        source: SEGMENT_SOURCE,
+        filter: ["==", ["get", "routeIndex"], -1],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": "#020407", "line-width": 9, "line-opacity": 0.7 },
+      });
+      map.addLayer({
+        id: HOVER_LINE,
+        type: "line",
+        source: SEGMENT_SOURCE,
+        filter: ["==", ["get", "routeIndex"], -1],
+        layout: { "line-cap": "round", "line-join": "round" },
+        paint: { "line-color": lineColorExpression() as never, "line-width": 5, "line-opacity": 1 },
+      });
       map.addLayer({
         id: SEGMENT_CASING,
         type: "line",
@@ -1166,6 +1222,18 @@ export function MapCanvas({
         if (pickingRef.current) return;
         const routeIndex = Number(event.features?.[0]?.properties?.routeIndex);
         if (Number.isFinite(routeIndex)) callbacksRef.current.onSelectRoute(routeIndex);
+      });
+      // Pointing at another route's line lights its card in the list.
+      let hoveredOnMap: number | null = null;
+      map.on("mousemove", ALT_LINE, (event: MapMouseEvent & { features?: maplibregl.MapGeoJSONFeature[] }) => {
+        const routeIndex = Number(event.features?.[0]?.properties?.routeIndex);
+        if (!Number.isFinite(routeIndex) || routeIndex === hoveredOnMap) return;
+        hoveredOnMap = routeIndex;
+        callbacksRef.current.onHoverRoute?.(routeIndex);
+      });
+      map.on("mouseleave", ALT_LINE, () => {
+        hoveredOnMap = null;
+        callbacksRef.current.onHoverRoute?.(null);
       });
       map.on("click", SEGMENT_LINE, (event: MapMouseEvent & { features?: maplibregl.MapGeoJSONFeature[] }) => {
         if (pickingRef.current) return;
@@ -1384,6 +1452,15 @@ export function MapCanvas({
   useEffect(() => {
     const map = mapRef.current;
     if (!map || !ready) return;
+    const shown = highlightRoute !== null && highlightRoute !== selectedRoute ? highlightRoute : -1;
+    for (const id of [HOVER_CASING, HOVER_LINE]) {
+      if (map.getLayer(id)) map.setFilter(id, ["==", ["get", "routeIndex"], shown]);
+    }
+  }, [highlightRoute, selectedRoute, ready]);
+
+  useEffect(() => {
+    const map = mapRef.current;
+    if (!map || !ready) return;
     const source = map.getSource(STOP_SOURCE) as GeoJSONSource | undefined;
     source?.setData(stopCollection(stops, selectedStopKey) as never);
   }, [stops, selectedStopKey, ready]);
@@ -1583,11 +1660,14 @@ export function MapCanvas({
         el.type = "button";
         el.className = "route-chip";
         el.dataset.selected = String(index === selectedRoute);
+        el.setAttribute("aria-pressed", String(index === selectedRoute));
         el.style.setProperty("--tone", RISK_COLORS[route.risk_level]);
         el.setAttribute(
           "aria-label",
           `Show ${routeLabel(route)} route, ${formatDuration(route.duration_min)}`,
         );
+        el.addEventListener("mouseenter", () => callbacksRef.current.onHoverRoute?.(index));
+        el.addEventListener("mouseleave", () => callbacksRef.current.onHoverRoute?.(null));
         el.innerHTML = `<span class="route-chip-dot"></span><span class="route-chip-name"></span><span class="route-chip-time"></span>`;
         el.querySelector(".route-chip-name")!.textContent = routeLabel(route);
         el.querySelector(".route-chip-time")!.textContent = formatDuration(route.duration_min);
@@ -1634,7 +1714,7 @@ export function MapCanvas({
     if (!route) return;
     const addMarker = (lat: number, lon: number, label: string, tone: string) => {
       const el = document.createElement("div");
-      el.style.cssText = `width:26px;height:26px;border-radius:99px;display:grid;place-items:center;font:600 10px/1 "IBM Plex Mono",monospace;color:#05070c;background:${tone};border:2px solid #05070c;box-shadow:0 0 0 1px ${tone};`;
+      el.style.cssText = `width:26px;height:26px;border-radius:99px;display:grid;place-items:center;font:600 12px/1 "IBM Plex Mono",monospace;color:#05070c;background:${tone};border:2px solid #05070c;box-shadow:0 0 0 1px ${tone};`;
       el.textContent = label;
       const marker = new maplibregl.Marker({ element: el, anchor: "center" })
         .setLngLat([lon, lat])
@@ -1854,6 +1934,8 @@ export function MapCanvas({
     return () => cancelAnimationFrame(frame);
   }, [selectedRouteIndex, selectedSegmentIndex, routes, ready]);
 
+  if (unavailable) return <MapUnavailable />;
+
   return (
     <div className="relative h-full w-full">
       <div className="starfield" aria-hidden="true" />
@@ -1861,7 +1943,7 @@ export function MapCanvas({
         ref={containerRef}
         className="h-full w-full"
         role="application"
-        aria-label="New York City risk map. Risk hexes, crash hotspots and planned routes."
+        aria-label="Map of crash risk and planned routes. Everything on it can also be reached from the search box and the lists in the panel."
       />
       <SunLighting map={ready ? mapRef.current : null} sunTime={sunTime} />
       {ready && (

@@ -248,7 +248,8 @@ def test_uae_routes_are_scored_by_the_global_model_offline(client, monkeypatch):
     assert data["model_version"] == GLOBAL.version
     segments = data["routes"][0]["segments"]
     assert segments and all(segment["method"] == "global_model" for segment in segments)
-    assert any("global crash model" in warning for warning in data["warnings"])
+    assert any("global crash model" in note for note in data["notes"])
+    assert not any("global crash model" in warning for warning in data["warnings"])
 
 
 @needs_model
@@ -487,3 +488,17 @@ def test_the_backup_lookup_only_counts_as_no_road_when_nothing_is_at_the_point(m
     monkeypatch.setattr(providers, "_nominatim", lambda *args, **kwargs: answer)
     providers._road_nominatim(26.0, 54.5, (26.0, 54.5))
     assert providers.no_road_found(26.0, 54.5) is no_road
+
+
+@needs_model
+def test_a_day_in_one_prediction_matches_hour_by_hour():
+    """The 24-hour chart is the same answer, asked once instead of 24 times."""
+    day = 4
+    batched = GLOBAL.score_day(*DOWNTOWN_DUBAI, day)
+    assert len(batched) == 24
+    for hour in (0, 7, 18, 23):
+        single = GLOBAL.score(*DOWNTOWN_DUBAI, hour, day)
+        assert batched[hour]["percentile"] == single["percentile"]
+        assert batched[hour]["risk_score"] == single["risk_score"]
+        assert batched[hour]["risk_level"] == single["risk_level"]
+    assert GLOBAL.score_day(*RIYADH, day) is None

@@ -205,7 +205,7 @@ export function ExplorePanel({
     risk.nightlife_points === 0;
 
   return (
-    <aside className="explore-panel panel" aria-label="Selected location risk">
+    <main id="panel" tabIndex={-1} className="explore-panel panel" aria-label="Selected location risk">
       <div className="panel-head">
         <div className="explore-search">
           <PlaceSearch
@@ -219,7 +219,7 @@ export function ExplorePanel({
           />
           {SHORTCUT_GROUPS.map((group) => (
             <div key={group.label} className="explore-shortcut-group">
-              <span className="explore-shortcut-label" title={group.title}>
+              <span className="explore-shortcut-label" aria-hidden="true">
                 {group.label}
               </span>
               <div className="explore-shortcuts" role="group" aria-label={`Jump to a place: ${group.title}`}>
@@ -229,7 +229,8 @@ export function ExplorePanel({
                     type="button"
                     className="chip demo-city"
                     data-active={samePoint(place, point) || undefined}
-                    title={`${place.name}, ${place.detail}`}
+                    aria-pressed={samePoint(place, point)}
+                    aria-label={`${place.name}, ${place.detail}`}
                     onClick={() => onExplorePlace(place)}
                   >
                     {group.short(place)}
@@ -238,7 +239,7 @@ export function ExplorePanel({
               </div>
             </div>
           ))}
-          <p className="explore-hint">Or click anywhere on the map. Hover a hex to read it.</p>
+          <p className="explore-hint">Or click anywhere on the map to score that spot.</p>
         </div>
         <div className="flex items-start justify-between gap-3">
           <div>
@@ -427,7 +428,7 @@ export function ExplorePanel({
                     <ul className="reason-list">
                       {risk.reasons.slice(0, 6).map((reason) => (
                         <li key={reason}>
-                          <span className="reason-mark" />
+                          <span className="reason-mark" aria-hidden="true" />
                           {reason}
                         </li>
                       ))}
@@ -596,16 +597,16 @@ export function ExplorePanel({
 
       <div className="panel-foot">
         <button type="button" className="solid-button w-full" onClick={() => onPlanFromHere(title)}>
-          <ShieldCheck size={14} />
+          <ShieldCheck size={14} aria-hidden="true" />
           Plan a safer route from here
-          <ArrowUpRight size={13} className="ml-auto" />
+          <ArrowUpRight size={13} className="ml-auto" aria-hidden="true" />
         </button>
         <button type="button" className="text-link" onClick={() => onPanel("method")}>
-          <BookOpen size={12} />
+          <BookOpen size={12} aria-hidden="true" />
           How the score is built
         </button>
       </div>
-    </aside>
+    </main>
   );
 }
 

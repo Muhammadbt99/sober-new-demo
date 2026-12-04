@@ -19,15 +19,17 @@ from crash_model import risk_model
 from crash_model.model import action_for_band, risk_band
 from crash_model.danger_types import GROUP_IDS as DANGER_GROUP_IDS, Area, DangerTypes
 from route_engine import (
-    choose_recommended,
     departure_centre,
     RoutePlanningError,
     current_route_hint,
     departure_slots,
     plan_departures,
+    name_from_guidance,
     plan_routes,
     slim_long_trip,
     tag_routes,
+    uncovered_km,
+    weigh_routes,
 )
 import context_model
 import providers
@@ -54,7 +56,7 @@ SCHEMA_VERSION = "1.0.0"
 # routing service, so they only run alongside the real provider.
 _STOCK_GET_ROUTES = get_routes
 # Bump when the route response changes shape so stale cached routes are not served.
-ROUTE_CACHE_VERSION = "v7"
+ROUTE_CACHE_VERSION = "v8"
 #: How long a live trip's routes and times are reused. The app asks every 3 min.
 LIVE_ROUTE_TTL_S = 170.0
 MODEL_METRICS = get_model_metrics()
@@ -81,6 +83,10 @@ def _warm_up_model() -> None:
     try:
         if GLOBAL_MODEL is not None:
             GLOBAL_MODEL.warm_up()
+            # Then every other hour of the week, so changing the hour in the
+            # UAE never waits. Off with SOBER_WARM_WEEK=0 (the tests do).
+            if os.environ.get("SOBER_WARM_WEEK", "1") != "0":
+                GLOBAL_MODEL.warm_week()
     except Exception as exc:  # pragma: no cover - warm-up is best-effort
         print(f"[app] global model warm-up skipped: {type(exc).__name__}: {exc}")
 
@@ -351,7 +357,15 @@ def place_for(lat, lon, result):
     return None
 
 app = Flask(__name__)
-app.wsgi_app = ProxyFix(app.wsgi_app, x_for=1)
+# X-Forwarded-For is whatever the sender types unless a proxy we run overwrites
+# it. Trusting it by default let anyone pick a fresh rate-limit bucket per
+# request, so it is believed only for the number of proxies we say are in front.
+try:
+    TRUSTED_PROXY_HOPS = max(0, int(os.environ.get("TRUSTED_PROXY_HOPS") or 0))
+except ValueError:
+    TRUSTED_PROXY_HOPS = 0
+if TRUSTED_PROXY_HOPS:
+    app.wsgi_app = ProxyFix(app.wsgi_app, x_for=TRUSTED_PROXY_HOPS)
 
 cors_origins = os.environ.get(
     "CORS_ORIGINS", "http://localhost:8080,http://127.0.0.1:8080"
@@ -609,6 +623,78 @@ def risk():
     })
 
 
+#: No route is half scored, so none can be called safer than another.
+NO_FAIR_COMPARISON = (
+    "No route can be called safer: most of each route is outside the crash "
+    "model's coverage, where no crashes are counted, so their crash exposure "
+    "cannot be compared fairly"
+)
+
+
+def _unranked_sentence(routes: list[dict]) -> str:
+    """Which roads were left out of the safety ranking, and why, in one line."""
+    km = sorted(uncovered_km(route) for route in routes)
+    if len(km) == 1:
+        return (
+            f"One route is not ranked on safety: {km[0]:.1f} km of it is outside "
+            "the crash model's coverage, where no crashes are counted"
+        )
+    amount = f"{km[0]:.1f} km" if f"{km[0]:.1f}" == f"{km[-1]:.1f}" else f"{km[0]:.1f} to {km[-1]:.1f} km"
+    return (
+        f"{len(km)} routes are not ranked on safety: {amount} of each is outside "
+        "the crash model's coverage, where no crashes are counted"
+    )
+
+
+def _coverage_fair_text(routes, best, fastest, measure, text, reduction, reduction_percent):
+    """The recommendation's text and saving, with no claim built on unscored distance.
+
+    ``text`` and the saving were worked out on crash exposure alone. A saving
+    is only claimed when both the pick and the fastest route are ranked; roads
+    left out of the ranking are named in the text.
+    """
+    unranked = [route for route in routes if not route.get("exposure_compared", True)]
+    if not unranked:
+        return text, reduction, reduction_percent
+    ranked = [route for route in routes if route.get("exposure_compared", True)]
+    if not ranked:
+        return NO_FAIR_COMPARISON, 0.0, 0.0
+    if not best.get("exposure_compared", True):
+        # Only with traffic: the fastest stays the pick when it cannot be compared.
+        return (
+            "Fastest route recommended on time alone: "
+            f"{uncovered_km(best):.1f} km of it is outside the crash model's coverage, "
+            "where no crashes are counted, so it cannot be compared on safety",
+            0.0,
+            0.0,
+        )
+    if len(ranked) == 1:
+        text = "Only the recommended route can be ranked on safety"
+        reduction, reduction_percent = 0.0, 0.0
+    elif not fastest.get("exposure_compared", True):
+        text = f"{best['route_type'].title()} route has the lowest {measure} of the routes the crash model can compare"
+        reduction, reduction_percent = 0.0, 0.0
+    return f"{text}. {_unranked_sentence(unranked)}", reduction, reduction_percent
+
+
+def _close_call_text(other: dict, fastest: dict, measure: str) -> str:
+    """The advice when a slower route sits near the line where it is worth it (H-1)."""
+    base = fastest["expected_crashes_total"]
+    cut = (base - other["expected_crashes_total"]) / base * 100.0 if base > 0 else 0.0
+    extra = (other["duration_min"] or 0) - (fastest["duration_min"] or 0)
+    name = "another" if other["route_type"] in ("alternative", "detour") else f"the {other['route_type']}"
+    minutes = (
+        "under a minute more" if extra < 1
+        else "1 more minute" if round(extra) == 1
+        else f"{extra:.0f} more minutes"
+    )
+    return (
+        f"Close call: {name} route has {cut:.0f}% less {measure} than the fastest "
+        f"for {minutes}. That is about the line where the extra time is worth it, "
+        "so either road is a fair choice"
+    )
+
+
 @app.route("/safe_route", methods=["GET"])
 @limiter.limit("60/minute")
 def safe_route():
@@ -791,21 +877,52 @@ def safe_route():
 
     scored_routes = plan.routes
     traffic_status = None
+    untimed_roads = 0
     if wants_traffic:
         timed = traffic.route_times(scored_routes, date=date, hour=hour, live=live)
-        traffic_status = {key: value for key, value in timed.items() if key != "routes"}
+        dropped = set(timed.get("dropped") or ()) if timed["available"] else set()
+        if dropped and all(
+            route.get("synthetic") for index, route in enumerate(scored_routes) if index not in dropped
+        ):
+            # Only nudged copies were timed: no real road has a traffic time.
+            timed = {"available": False, "reason": "The traffic service timed a different road"}
+            dropped = set()
+        traffic_status = {key: value for key, value in timed.items() if key not in ("routes", "dropped")}
         if timed["available"]:
             for item in timed["routes"]:
                 route = scored_routes[item["route_index"]]
                 route["duration_min"] = item["traffic_min"]
                 route["traffic_min_added"] = round(max(0.0, item["traffic_min"] - item["no_traffic_min"]), 1)
+                # English street names from the same call (Dubai's routers answer in Arabic).
+                if item.get("streets"):
+                    name_from_guidance(route.get("segments", []), item["streets"], item["length_m"])
+            # A road TomTom could not follow has no traffic time. It leaves the
+            # list, so every road left is timed the same way.
+            if dropped:
+                scored_routes = [route for index, route in enumerate(scored_routes) if index not in dropped]
+                untimed_roads = len(dropped)
             tag_routes(scored_routes)
+        else:
+            # Nothing was timed, so the routers' roads show empty-road times.
+            # TomTom's own roads arrived with traffic times: beside the others
+            # they would compare two different things, so they leave the list
+            # unless they are all there is (a nudged copy of one is not a
+            # router's road: it borrows that road's time).
+            routed = any(
+                not route.get("live_reroute") and not route.get("synthetic") for route in scored_routes
+            )
+            plain = [route for route in scored_routes if not route.get("live_reroute")]
+            if routed and len(plain) < len(scored_routes):
+                scored_routes = plain
+                tag_routes(scored_routes)
         scored_routes = slim_long_trip(scored_routes)
 
     for route in scored_routes:
         context = route.pop("context", {})
         route["data_quality"] = {**route.get("data_quality", {}), **context}
         route["bars"] = route.get("data_quality", {}).get("bars")
+        # If something goes wrong on this road, how far away is help? Information only.
+        route["help"] = response_gap.route_help(route.get("segments", []), help_region, HOSPITALS.region)
 
     coverage_values = {route["coverage"] for route in scored_routes}
     if coverage_values == {"model"}:
@@ -817,7 +934,19 @@ def safe_route():
     else:
         coverage = "rule_based_only"
 
-    warnings = list(plan.warnings)
+    # Two lists. ``warnings`` is for the person planning the trip: what the
+    # answer is missing. ``diagnostics`` is how the list of roads was put
+    # together (copies dropped, detours tried), which the app keeps behind
+    # "How this was worked out". Each line is said once.
+    diagnostics = list(dict.fromkeys(plan.warnings))
+    warnings = []
+    if untimed_roads:
+        # How the list was put together, not something the driver must act on.
+        diagnostics.append(
+            "A road was left out because the traffic service could not time it"
+            if untimed_roads == 1
+            else f"{untimed_roads} roads were left out because the traffic service could not time them"
+        )
     weather_sources = {
         route["data_quality"].get("weather") for route in scored_routes
     }
@@ -833,14 +962,19 @@ def safe_route():
         for route in scored_routes
         for segment in route.get("segments", [])
     )
+    # Which model scored the trip is a fact about the answer, not a fault in it:
+    # a note, shown calmly. In a Dubai pitch a yellow "outside the model"
+    # warning on every UAE trip read as if Dubai were the fallback.
+    notes = []
     if coverage == "context" and learned_trip:
-        warnings.append(
-            "Outside the NYC crash model: route risk comes from the global crash model, "
-            "which learned from six cities' crash records, including Dubai's"
+        notes.append(
+            "Scored by the global crash model, which learned from six cities' crash "
+            "records, Dubai Police's among them. It ranks roads and hours against each "
+            "other; it does not count crashes"
         )
     elif coverage == "context":
         warnings.append(
-            "Outside the NYC crash model: route risk is an estimate from routed "
+            "Outside the crash models: route risk is an estimate from routed "
             "speed, junctions, time, weather, nightlife and the country's road-death rate"
         )
     elif coverage != "model":
@@ -850,19 +984,20 @@ def safe_route():
         )
     if plan.detour_synthesis["attempted"]:
         if plan.detour_synthesis["scored_count"]:
-            warnings.append(
+            diagnostics.append(
                 f"Synthesized {plan.detour_synthesis['scored_count']} detour "
                 "candidate(s) because the provider returned fewer than two "
                 "distinct routes"
             )
         else:
-            warnings.append(
+            diagnostics.append(
                 "Fewer than two distinct routes were returned and no synthetic "
                 "detour could be scored"
             )
 
     # Without traffic the plain answer keeps its old meaning: lowest risk first.
-    recommended_index = choose_recommended(scored_routes) if wants_traffic else 0
+    # With it, a slower road near the line is a close call, not a verdict (H-1).
+    recommended_index, close_call_index = weigh_routes(scored_routes) if wants_traffic else (0, None)
     best = scored_routes[recommended_index]
     fastest = next(
         (route for route in scored_routes if route.get("is_fastest")),
@@ -886,13 +1021,14 @@ def safe_route():
     if detour["attempted"] and detour["scored_count"]:
         if detour["improved"]:
             text = (
-                f"Synthesized detour reduces {measure} by {amount} versus "
-                "the fastest route"
+                f"A sketched detour around the riskiest stretch cuts {measure} by "
+                f"{amount} versus the fastest route. It is drawn beside the road, "
+                "not checked against real streets"
             )
         else:
             text = (
-                "No synthesized detour reduced crash exposure; the fastest "
-                "route remains the lowest-exposure option"
+                "No sketched detour around the riskiest stretch reduced crash "
+                "exposure; the fastest route remains the lowest-exposure option"
             )
     elif len(scored_routes) > 1:
         if reduction <= 1e-9:
@@ -906,7 +1042,9 @@ def safe_route():
         text = "Only one route is available; there is no alternative to compare"
 
     if wants_traffic and len(scored_routes) > 1:
-        if best is fastest:
+        if best is fastest and close_call_index is not None:
+            text = _close_call_text(scored_routes[close_call_index], fastest, measure)
+        elif best is fastest:
             text = (
                 "The fastest route is also the lowest-exposure route"
                 if fastest["is_safest"]
@@ -918,6 +1056,14 @@ def safe_route():
                 f"Worth the extra time: {reduction_percent:.0f}% less {measure} "
                 f"than the fastest route for {extra:.0f} more minutes"
             )
+
+    # Unscored distance counts as no crashes, so a road mostly outside the crash
+    # model only looks safe. Such roads are not ranked (``exposure_compared``)
+    # and no saving is claimed against them (audit A-27).
+    if len(scored_routes) > 1:
+        text, reduction, reduction_percent = _coverage_fair_text(
+            scored_routes, best, fastest, measure, text, reduction, reduction_percent
+        )
 
     log_route(
         len(scored_routes), best["average_risk"], best["risk_level"],
@@ -947,12 +1093,17 @@ def safe_route():
         "detour_synthesis": detour,
         "via_alternatives": plan.via_alternatives,
         "warnings": warnings,
+        "notes": notes,
+        "diagnostics": diagnostics,
         "recommendation": {
             "text": text,
             "risk_reduction": round(reduction, 6),
             "risk_reduction_percent": round(reduction_percent, 1),
             "detour_improved": bool(detour["improved"]),
             "basis": "relative_risk_estimate" if estimated else "expected_injury_crashes",
+            # A slower road about as worth taking as the recommended one (H-1).
+            "close_call": close_call_index is not None,
+            "close_call_route": close_call_index,
         },
         "routes": scored_routes,
     }
@@ -998,6 +1149,8 @@ DEPARTURE_NOTE_RELATIVE = (
 
 
 _CITY_RATES = {}
+#: A week of hours for a few regions and weather readings.
+CITY_RATES_MAX = 2000
 
 
 def _city_rate_for(segments, weather):
@@ -1016,6 +1169,10 @@ def _city_rate_for(segments, weather):
     def rate(hour, day):
         key = (region.region.key if region else "nyc", hour, day, None if region else weather)
         if key not in _CITY_RATES:
+            # New York's rates are kept per weather reading, and the weather
+            # never stops changing: start over rather than grow for ever.
+            if len(_CITY_RATES) >= CITY_RATES_MAX:
+                _CITY_RATES.clear()
             if region is not None:
                 # The reference cells only: a slot would predict all 34,000.
                 relative_day = rel_dow(day, region.region.weekend_start)
@@ -1185,6 +1342,8 @@ def night_plan_route():
     best_index = body["recommended_route"]
     best = routes[best_index]
     fastest = next((item for item in routes if item.get("is_fastest")), best)
+    close_index = (body.get("recommendation") or {}).get("close_call_route")
+    close_call = routes[close_index] if close_index is not None else None
 
     segments = best["segments"]
     start = next((item for item in segments if item.get("percentile") is not None), None)
@@ -1222,7 +1381,7 @@ def night_plan_route():
             scanned=len(routes),
             best_label="suggested" if route_type in ("alternative", "detour") else route_type,
             best=best,
-            why=night_plan.why_best(best, fastest),
+            why=night_plan.why_best(best, fastest, close_call),
             timing=_departure_plan(body, best, best_index, hour, day_of_week),
             avoided=night_plan.streets_avoided(fastest, best),
             legs=legs,
@@ -1236,6 +1395,15 @@ def night_plan_route():
 
 HOSPITALS = response_gap.Hospitals()
 _gap_cache = {}
+
+
+def help_region(lat, lon):
+    """Which hospital list answers for a point: New York, the UAE, or none."""
+    if in_model_area(lat, lon):
+        return "nyc"
+    if global_covers(lat, lon):
+        return "uae"
+    return None
 
 
 def _gap_cells(region, hour, day_of_week):
@@ -1326,10 +1494,15 @@ def safe_route_guidance():
     return jsonify(traffic.route_guidance(routes[route_index], depart))
 
 
+#: A screen asks for dozens of tiles at once and a pan asks again, so the limit
+#: is far above the API's. It still has one: every tile spends the TomTom key.
+SATELLITE_RATE_LIMIT = "600/minute"
+
+
 @app.route("/tiles/satellite/<int:z>/<int:x>/<int:y>.jpg", methods=["GET"])
-@limiter.exempt
+@limiter.limit(SATELLITE_RATE_LIMIT)
 def satellite_tile(z, x, y):
-    """A satellite map tile. A screen asks for dozens at once, so no rate limit."""
+    """A satellite map tile, fetched here so the provider's key stays on the server."""
     if z > 19 or x >= 2 ** z or y >= 2 ** z:
         return error("No such tile", 404)
     tile = traffic.satellite_tile(z, x, y)
@@ -1925,7 +2098,7 @@ def alerts_check_location():
         return err
 
     lat, lon = coords
-    name = request.args.get("name", "Custom Location")
+    name = request.args.get("name") or "this location"
     # The source matters: when the weather provider is unreachable the values
     # fall back to neutral defaults (20 C, no rain, no wind), which cross no
     # threshold and therefore produce zero alerts. Without reporting the source
@@ -2170,9 +2343,13 @@ def risk_trend():
 
     (temperature, rain, wind_speed), weather_source, bars, bars_source, road = _conditions(lat, lon)
 
+    # In a global-model region the whole day comes from one prediction.
+    day_answers = (
+        GLOBAL_MODEL.score_day(lat, lon, day) if global_covers(lat, lon) else None
+    )
     trend = []
     for hour in range(24):
-        result = score_point(
+        result = day_answers[hour] if day_answers else score_point(
             lat,
             lon,
             hour,
@@ -2446,6 +2623,12 @@ def not_found(_):
 @app.errorhandler(405)
 def method_not_allowed(_):
     return error("Method not allowed", 405)
+
+
+@app.errorhandler(429)
+def too_many_requests(_):
+    # JSON like every other error: the app cannot read the limiter's HTML page.
+    return error("Too many requests. Wait a moment and try again.", 429)
 
 
 @app.errorhandler(500)

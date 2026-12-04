@@ -31,6 +31,8 @@ alert_lock = threading.Lock()
 routes_lock = threading.Lock()
 active_routes = {}
 ROUTE_CACHE_EXPIRY = 300
+#: Trips kept at once, whatever their age.
+MAX_CACHED_ROUTES = 64
 DB_PATH = os.environ.get("SOBER_DB_PATH") or os.path.join(MODULE_DIR, "sober.db")
 
 _overpass_cache = {}
@@ -92,7 +94,7 @@ except Exception as e:
     print(f"Safe stops index failed to load: {e}")
 
 OSRM_BASE_URL = os.environ.get(
-    "OSRM_BASE_URL", "http://router.project-osrm.org"
+    "OSRM_BASE_URL", "https://router.project-osrm.org"
 ).rstrip("/")
 
 OVERPASS_ENDPOINTS = [
@@ -800,12 +802,17 @@ def get_cached_route(route_id):
 
 def cache_route(route_id, data):
     with routes_lock:
-        active_routes[route_id] = data
-
+        now = time.time()
         expired = [k for k, v in active_routes.items()
-                   if time.time() - v["last_updated"] > ROUTE_CACHE_EXPIRY]
+                   if now - v["last_updated"] > ROUTE_CACHE_EXPIRY]
         for k in expired:
             del active_routes[k]
+        # Age alone is no bound: a long trip is megabytes and every date asked
+        # about is another entry. Oldest out first.
+        active_routes.pop(route_id, None)
+        while len(active_routes) >= MAX_CACHED_ROUTES:
+            del active_routes[next(iter(active_routes))]
+        active_routes[route_id] = data
 
 
 def get_nearest_safe(lat, lon, radius=3000):

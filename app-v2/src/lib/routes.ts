@@ -30,8 +30,10 @@ export function tradeoff(route: Route, fastest: Route | undefined) {
       ? route.duration_min - fastest.duration_min
       : null;
   const km = route.distance_km - fastest.distance_km;
+  // Unscored distance counts as no crashes: no figure unless both are ranked.
+  const comparable = route.exposure_compared !== false && fastest.exposure_compared !== false;
   const crashes =
-    fastest.expected_crashes_total > 0
+    comparable && fastest.expected_crashes_total > 0
       ? ((route.expected_crashes_total - fastest.expected_crashes_total) /
           fastest.expected_crashes_total) *
         100
