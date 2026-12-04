@@ -44,9 +44,14 @@ Reliability behaviour
   failures open a provider's circuit for ``ROUTING_COOLDOWN_S`` (default 300s),
   so a dead upstream cannot cost every request a full timeout. The count resets
   on success. After the cooldown one trial request is allowed through.
+* "No road joins these points" (OSRM ``NoRoute``, Valhalla 442/171, BRouter
+  "no track found") is a healthy answer about the trip, not a failure: it never
+  counts against the breaker. If no provider finds a route and at least one
+  says so, the provider id is ``NO_ROAD`` instead of ``"none"``.
 * Thread safe: breaker and attempt state are guarded by ``threading.Lock``
   because the Flask app scores routes from a ``ThreadPoolExecutor``.
-* Never raises: every failure path becomes ``([], "none")``.
+* Never raises: every failure path becomes ``([], "none")`` (or
+  ``([], NO_ROAD)`` when a provider answered that no road joins the points).
 
 Only ``requests`` (already a dependency) and the standard library are used.
 
@@ -83,7 +88,7 @@ from typing import Any, Callable
 
 import requests
 
-__all__ = ["get_routes", "describe_providers", "last_attempts"]
+__all__ = ["get_routes", "describe_providers", "last_attempts", "NO_ROAD"]
 
 LOG = logging.getLogger(__name__)
 
@@ -113,6 +118,31 @@ MAX_ERROR_CHARS = 300
 
 class RoutingError(Exception):
     """Internal: a provider could not produce a valid route."""
+
+
+class NoRoadError(RoutingError):
+    """Internal: a provider answered properly that no road joins the two points.
+
+    That is an answer about the trip (a point at sea, an island, another
+    continent), not a sign the provider is unwell, so it never counts against
+    the provider's circuit breaker.
+    """
+
+
+#: ``get_routes`` returns this as the provider id when no provider found a
+#: route and at least one of them answered that no road joins the points.
+NO_ROAD = "no-road"
+
+# What each provider says, in an HTTP 400, when no road joins the points. Only
+# answers seen from the live services are listed; anything else stays a failure.
+# OSRM: "NoRoute" (no path), "NoSegment" (a point is nowhere near a road).
+_OSRM_NO_ROAD_CODES = frozenset({"NoRoute", "NoSegment"})
+# Valhalla: 442 "No path could be found for input", 171 "No suitable edges near
+# location" (a point in the open sea).
+_VALHALLA_NO_ROAD_CODES = frozenset({442, 171})
+# BRouter answers in plain text: "no track found at pass=0", and "datafile
+# W60_N35.rd5 not found" for a point in the ocean, where it keeps no map tile.
+_BROUTER_NO_ROAD_MARKERS = ("no track found", "datafile")
 
 
 _Point = tuple[float, float]
@@ -266,7 +296,34 @@ def _build_route(geometry: Any, distance: Any, duration: Any) -> dict | None:
     }
 
 
+def _payload_or_none(response: requests.Response) -> dict | None:
+    try:
+        payload = response.json()
+    except ValueError:
+        return None
+    return payload if isinstance(payload, dict) else None
+
+
+def _raise_if_no_road(response: requests.Response, label: str) -> None:
+    """Raise ``NoRoadError`` when a 400 says no road joins the points."""
+    if response.status_code != 400:
+        return
+    if label == "OSRM":
+        payload = _payload_or_none(response) or {}
+        if payload.get("code") in _OSRM_NO_ROAD_CODES:
+            raise NoRoadError(f"OSRM code={payload['code']}")
+    elif label == "Valhalla":
+        payload = _payload_or_none(response) or {}
+        if payload.get("error_code") in _VALHALLA_NO_ROAD_CODES:
+            raise NoRoadError(f"Valhalla error_code={payload['error_code']}")
+    elif label == "BRouter":
+        text = " ".join((response.text or "").split())[:140]
+        if any(marker in text.lower() for marker in _BROUTER_NO_ROAD_MARKERS):
+            raise NoRoadError(f"BRouter: {text}")
+
+
 def _require_ok(response: requests.Response, label: str) -> None:
+    _raise_if_no_road(response, label)
     if response.status_code != 200:
         snippet = " ".join((response.text or "").split())[:140]
         raise RoutingError(f"HTTP {response.status_code}: {snippet}")
@@ -398,6 +455,8 @@ def _osrm_routes(response: requests.Response) -> list[dict]:
     payload = _json(response, "OSRM")
 
     code = payload.get("code")
+    if code in _OSRM_NO_ROAD_CODES:
+        raise NoRoadError(f"OSRM code={code}")
     if code is not None and code != "Ok":
         raise RoutingError(f"OSRM code={code}")
 
@@ -915,6 +974,7 @@ def _run_chain(
     cooldown = _env_float("ROUTING_COOLDOWN_S", DEFAULT_COOLDOWN_S)
 
     deadline = time.monotonic() + total_budget
+    no_road_answers = 0
 
     for provider in _provider_chain():
         if not provider.enabled or provider.fetch is None:
@@ -952,7 +1012,21 @@ def _run_chain(
         try:
             routes = provider.fetch(origin, dest, budget)
             if not routes:
-                raise RoutingError("provider returned no routes")
+                raise NoRoadError("provider returned no routes")
+        except NoRoadError as exc:
+            # A healthy answer about this trip: no road joins the points. It is
+            # not held against the provider (three taps on the sea used to open
+            # every circuit for five minutes, for everyone). The next provider
+            # is still asked, in case its map has a road this one lacks.
+            elapsed_ms = int(round((time.monotonic() - started) * 1000))
+            detail = _scrub(str(exc) or exc.__class__.__name__, provider.secrets)
+            detail = " ".join(detail.split())[: MAX_ERROR_CHARS - 9]
+            attempts.append(
+                {"provider": provider.id, "ok": False, "error": f"no road: {detail}", "ms": elapsed_ms}
+            )
+            no_road_answers += 1
+            LOG.info("routing: %s found no road: %s", provider.id, detail)
+            continue
         except Exception as exc:  # noqa: BLE001 - every failure must fall through
             elapsed_ms = int(round((time.monotonic() - started) * 1000))
             detail = _scrub(str(exc) or exc.__class__.__name__, provider.secrets)
@@ -970,6 +1044,17 @@ def _run_chain(
         _breaker_record_success(provider.id)
         LOG.info("routing: %s ok %dms", provider.id, elapsed_ms)
         return routes, provider.id
+
+    if no_road_answers:
+        LOG.info(
+            "routing: no road joins %.4f,%.4f -> %.4f,%.4f (%d provider(s) said so)",
+            origin[0],
+            origin[1],
+            dest[0],
+            dest[1],
+            no_road_answers,
+        )
+        return [], NO_ROAD
 
     LOG.warning(
         "routing: all providers failed for %.4f,%.4f -> %.4f,%.4f",
@@ -995,8 +1080,10 @@ def get_routes(
         {"geometry": {"type": "LineString", "coordinates": [[lon, lat], ...]},
          "distance": <metres, float>, "duration": <seconds, float>}
 
-    ``provider_id`` is the id of the provider that served the route, or
-    ``"none"`` when every provider failed.
+    ``provider_id`` is the id of the provider that served the route,
+    ``NO_ROAD`` when no provider found one and at least one answered that no
+    road joins the points (a point at sea, say), or ``"none"`` when every
+    provider failed.
 
     ``timeout`` overrides the per-provider budget for this call only; when it is
     omitted ``ROUTING_TIMEOUT_S`` is used. Never raises.

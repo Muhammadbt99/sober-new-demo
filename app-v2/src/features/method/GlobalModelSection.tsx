@@ -27,6 +27,7 @@ const TAG_LABEL: Record<string, string> = {
 
 const FEATURE_SET_LABEL: Record<string, string> = {
   roads: "population, road length by class and junctions",
+  roads_speed: "population, road length by class, junctions, speed limits and lanes",
   mapped: "population, roads, junctions, signals, crossings, bus stops, roundabouts, stations, footways and cycleways",
   full: "population, the road network and mapped places (nightlife, food, shops, schools, fuel, parking)",
 };
@@ -125,7 +126,7 @@ export function GlobalModelSection() {
       {data?.mapping_check && (
         <div className="method-prose method-aside">
           <p>
-            <strong>Why the UAE gets the plain road model.</strong> On the original five cities the model
+            <strong>Why the UAE gets the road model without tagged places.</strong> On the original five cities the model
             does best with {FEATURE_SET_LABEL[data.best_on_training_cities ?? ""] ?? "more features"}.
             But those extra inputs depend on how thoroughly volunteers tagged a place, and per
             street junction the UAE has far fewer of them mapped than any training city:{" "}
@@ -176,9 +177,11 @@ export function GlobalModelSection() {
             </tbody>
           </table>
           <p className="method-note">
-            Features: {FEATURE_SET_LABEL[data.feature_set] ?? data.feature_set}. Speed limits and
-            lane counts are left out on purpose: they are mapped in some countries and not
-            others, and a model would read their absence as a property of the road. Version{" "}
+            Features: {FEATURE_SET_LABEL[data.feature_set] ?? data.feature_set}.{" "}
+            {data.static_features.includes("km_fast")
+              ? "A street with no speed limit or lane count in the map takes the typical value of its road class in the same place, in training and in the UAE alike, so the model cannot read a missing tag as a property of the road; by road length, the UAE has both tagged on its major roads at least as often as the least-mapped training city."
+              : "Speed limits and lane counts are left out on purpose: they are mapped in some countries and not others, and a model would read their absence as a property of the road."}{" "}
+            Version{" "}
             <span className="mono">{data.version}</span>.
           </p>
         </>

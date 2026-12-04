@@ -52,9 +52,12 @@ def log(message: str) -> None:
 
 
 def load(years=YEARS) -> tuple[pd.DataFrame, dict]:
-    paths = sorted(glob.glob(os.path.join(RAW, "dubai", "*.csv")))
+    # Exports are named by date (traffic_incidents_YYYY-MM-DD_...), each the whole
+    # feed so far. Newest first, so a record the police corrected (a re-rated
+    # severity, moved coordinates) keeps its latest version when ids repeat.
+    paths = sorted(glob.glob(os.path.join(RAW, "dubai", "*.csv")), reverse=True)
     raw = pd.concat(pd.read_csv(p, encoding="utf-8-sig", low_memory=False) for p in paths)
-    notes = {"files": len(paths), "records": int(len(raw))}
+    notes = {"files": len(paths), "newest_file": os.path.basename(paths[0]) if paths else None, "records": int(len(raw))}
     raw = raw.drop_duplicates("acci_id")
     notes["after_duplicate_ids"] = int(len(raw))
 

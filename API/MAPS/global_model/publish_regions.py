@@ -10,6 +10,7 @@ Usage:
 """
 from __future__ import annotations
 
+import json
 import os
 import shutil
 import sys
@@ -21,7 +22,9 @@ import numpy as np  # noqa: E402
 import pandas as pd  # noqa: E402
 
 from global_model.serve import ARTIFACTS, REGIONS, GlobalModel, rel_dow  # noqa: E402
+from global_model.severity import road_cells, severity_columns  # noqa: E402
 from global_model.sources import WORK  # noqa: E402
+from global_model.validate_dubai import load  # noqa: E402
 
 CHECKS = {
     "uae": [
@@ -50,6 +53,19 @@ def main() -> None:
         # Percentiles are taken among the hexes Dubai Police actually record.
         recorded = pd.read_csv(os.path.join(WORK, "dubai_cells.csv.gz"), usecols=["cell"])["cell"]
         table["reference"] = table.index.isin(set(recorded)).astype(int)
+        if region.severity_file and "fast_road" in table:
+            # How often recorded collisions are serious, per hex and per road:
+            # served beside the score, not in it (severity.py).
+            raw, _ = load()
+            columns, means = severity_columns(table, raw[raw["collision"]], road_cells())
+            table = table.join(columns)
+            with open(os.path.join(ARTIFACTS, region.severity_file), "w", encoding="utf-8") as handle:
+                json.dump(means, handle, indent=2)
+            print(
+                f"[{key}] severity: Dubai {means['serious_share']:.1%} serious, {means['rollover_share']:.1%} rollovers; "
+                + ", ".join(f"{ref} {row['serious_share']:.1%}/{row['rollover_share']:.1%}"
+                            for ref, row in means["roads"].items() if ref.startswith("E"))
+            )
         table.to_csv(os.path.join(ARTIFACTS, region.cells_file))
         reference_path = os.path.join(ARTIFACTS, region.reference_file)
         if os.path.exists(reference_path):

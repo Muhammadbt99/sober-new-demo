@@ -1,6 +1,6 @@
 {
-  "version": "global-2026.11.04-1",
-  "created_at": "2026-11-04T03:49:22.218926+00:00",
+  "version": "global-2026.12.04-1",
+  "created_at": "2026-12-04T09:48:47.098863+00:00",
   "status": "approved",
   "target": "crashes per H3 res-8 cell-hour, relative to the training city's mean",
   "resolution": 8,
@@ -15,6 +15,9 @@
     "km_local",
     "km_service",
     "junctions",
+    "km_fast",
+    "lane_km",
+    "fast_road",
     "ring_km_motorway",
     "ring_km_trunk",
     "ring_km_primary",
@@ -23,6 +26,9 @@
     "ring_km_local",
     "ring_km_service",
     "ring_junctions",
+    "ring_km_fast",
+    "ring_lane_km",
+    "ring_fast_road",
     "hour",
     "rel_dow",
     "weekend"
@@ -38,6 +44,9 @@
     "km_local",
     "km_service",
     "junctions",
+    "km_fast",
+    "lane_km",
+    "fast_road",
     "ring_km_motorway",
     "ring_km_trunk",
     "ring_km_primary",
@@ -45,9 +54,12 @@
     "ring_km_tertiary",
     "ring_km_local",
     "ring_km_service",
-    "ring_junctions"
+    "ring_junctions",
+    "ring_km_fast",
+    "ring_lane_km",
+    "ring_fast_road"
   ],
-  "feature_set": "roads",
+  "feature_set": "roads_speed",
   "best_on_training_cities": "mapped",
   "mapping_check": {
     "region": "uae",
@@ -209,6 +221,265 @@
         "share_of_least_mapped_city": 0.4061275476290501,
         "usable": false
       }
+    },
+    "tag_coverage": {
+      "rule": "speed limit and lanes: the region's share of tagged major-road km is at least 0.5x the least-mapped training city's; untagged streets take their class's typical value",
+      "tags": {
+        "maxspeed": {
+          "training_cities": {
+            "nyc": 0.6591508643640767,
+            "chicago": 0.3326618209899221,
+            "london": 0.9441040092479788,
+            "paris": 0.8283612999247429,
+            "berlin": 0.9958455994400076
+          },
+          "region": 0.7699515180119924,
+          "share_of_least_mapped_city": 2.314517234712419,
+          "usable": true
+        },
+        "lanes": {
+          "training_cities": {
+            "nyc": 0.8333659135665769,
+            "chicago": 0.7045387864757636,
+            "london": 0.7233683395781877,
+            "paris": 0.8202174623949321,
+            "berlin": 0.9608786128181754
+          },
+          "region": 0.9901946041717393,
+          "share_of_least_mapped_city": 1.4054508043835034,
+          "usable": true
+        }
+      },
+      "road_defaults": {
+        "nyc": {
+          "motorway": {
+            "speed_kmh": 80.4672,
+            "lanes": 2.0,
+            "tagged_km_speed": 1419.8,
+            "tagged_km_lanes": 2192.5
+          },
+          "trunk": {
+            "speed_kmh": 72.42048,
+            "lanes": 2.0,
+            "tagged_km_speed": 153.6,
+            "tagged_km_lanes": 360.3
+          },
+          "primary": {
+            "speed_kmh": 40.2336,
+            "lanes": 3.0,
+            "tagged_km_speed": 620.5,
+            "tagged_km_lanes": 928.6
+          },
+          "secondary": {
+            "speed_kmh": 40.2336,
+            "lanes": 2.0,
+            "tagged_km_speed": 748.4,
+            "tagged_km_lanes": 1070.7
+          },
+          "tertiary": {
+            "speed_kmh": 40.2336,
+            "lanes": 2.0,
+            "tagged_km_speed": 575.7,
+            "tagged_km_lanes": 844.8
+          },
+          "local": {
+            "speed_kmh": 40.2336,
+            "lanes": 1.0,
+            "tagged_km_speed": 2175.6,
+            "tagged_km_lanes": 1991.0
+          }
+        },
+        "chicago": {
+          "motorway": {
+            "speed_kmh": 88.51392000000001,
+            "lanes": 3.0,
+            "tagged_km_speed": 541.6,
+            "tagged_km_lanes": 789.5
+          },
+          "trunk": {
+            "speed_kmh": 72.42048,
+            "lanes": 3.0,
+            "tagged_km_speed": 68.4,
+            "tagged_km_lanes": 81.6
+          },
+          "primary": {
+            "speed_kmh": 56.327040000000004,
+            "lanes": 3.0,
+            "tagged_km_speed": 327.7,
+            "tagged_km_lanes": 512.4
+          },
+          "secondary": {
+            "speed_kmh": 48.28032,
+            "lanes": 3.0,
+            "tagged_km_speed": 380.6,
+            "tagged_km_lanes": 926.4
+          },
+          "tertiary": {
+            "speed_kmh": 48.28032,
+            "lanes": 2.0,
+            "tagged_km_speed": 261.1,
+            "tagged_km_lanes": 421.0
+          },
+          "local": {
+            "speed_kmh": 40.2336,
+            "lanes": 2.0,
+            "tagged_km_speed": 1000.5,
+            "tagged_km_lanes": 346.3
+          }
+        },
+        "london": {
+          "motorway": {
+            "speed_kmh": 112.65408000000001,
+            "lanes": 3.0,
+            "tagged_km_speed": 584.1,
+            "tagged_km_lanes": 588.8
+          },
+          "trunk": {
+            "speed_kmh": 64.37376,
+            "lanes": 2.0,
+            "tagged_km_speed": 1299.4,
+            "tagged_km_lanes": 1225.4
+          },
+          "primary": {
+            "speed_kmh": 48.28032,
+            "lanes": 2.0,
+            "tagged_km_speed": 1698.3,
+            "tagged_km_lanes": 1195.4
+          },
+          "secondary": {
+            "speed_kmh": 48.28032,
+            "lanes": 2.0,
+            "tagged_km_speed": 768.2,
+            "tagged_km_lanes": 486.2
+          },
+          "tertiary": {
+            "speed_kmh": 48.28032,
+            "lanes": 2.0,
+            "tagged_km_speed": 1681.7,
+            "tagged_km_lanes": 988.1
+          },
+          "local": {
+            "speed_kmh": 32.18688,
+            "lanes": 2.0,
+            "tagged_km_speed": 9257.4,
+            "tagged_km_lanes": 1380.4
+          }
+        },
+        "paris": {
+          "motorway": {
+            "speed_kmh": 90.0,
+            "lanes": 2.0,
+            "tagged_km_speed": 635.3,
+            "tagged_km_lanes": 667.7
+          },
+          "trunk": {
+            "speed_kmh": 70.0,
+            "lanes": 2.0,
+            "tagged_km_speed": 369.1,
+            "tagged_km_lanes": 379.9
+          },
+          "primary": {
+            "speed_kmh": 50.0,
+            "lanes": 2.0,
+            "tagged_km_speed": 1018.2,
+            "tagged_km_lanes": 1041.8
+          },
+          "secondary": {
+            "speed_kmh": 50.0,
+            "lanes": 2.0,
+            "tagged_km_speed": 1100.1,
+            "tagged_km_lanes": 995.7
+          },
+          "tertiary": {
+            "speed_kmh": 30.0,
+            "lanes": 2.0,
+            "tagged_km_speed": 950.3,
+            "tagged_km_lanes": 710.3
+          },
+          "local": {
+            "speed_kmh": 30.0,
+            "lanes": 1.0,
+            "tagged_km_speed": 5359.5,
+            "tagged_km_lanes": 1365.0
+          }
+        },
+        "berlin": {
+          "motorway": {
+            "speed_kmh": 80.0,
+            "lanes": 3.0,
+            "tagged_km_speed": 398.1,
+            "tagged_km_lanes": 410.0
+          },
+          "trunk": {
+            "speed_kmh": 100.0,
+            "lanes": 2.0,
+            "tagged_km_speed": 99.0,
+            "tagged_km_lanes": 108.1
+          },
+          "primary": {
+            "speed_kmh": 50.0,
+            "lanes": 2.0,
+            "tagged_km_speed": 456.9,
+            "tagged_km_lanes": 456.8
+          },
+          "secondary": {
+            "speed_kmh": 50.0,
+            "lanes": 2.0,
+            "tagged_km_speed": 1279.3,
+            "tagged_km_lanes": 1185.4
+          },
+          "tertiary": {
+            "speed_kmh": 50.0,
+            "lanes": 2.0,
+            "tagged_km_speed": 898.3,
+            "tagged_km_lanes": 661.1
+          },
+          "local": {
+            "speed_kmh": 30.0,
+            "lanes": 2.0,
+            "tagged_km_speed": 5582.5,
+            "tagged_km_lanes": 808.4
+          }
+        },
+        "uae": {
+          "motorway": {
+            "speed_kmh": 120.0,
+            "lanes": 3.0,
+            "tagged_km_speed": 4091.4,
+            "tagged_km_lanes": 5734.0
+          },
+          "trunk": {
+            "speed_kmh": 100.0,
+            "lanes": 2.0,
+            "tagged_km_speed": 3615.1,
+            "tagged_km_lanes": 4650.5
+          },
+          "primary": {
+            "speed_kmh": 80.0,
+            "lanes": 2.0,
+            "tagged_km_speed": 3088.9,
+            "tagged_km_lanes": 5569.0
+          },
+          "secondary": {
+            "speed_kmh": 80.0,
+            "lanes": 2.0,
+            "tagged_km_speed": 2690.7,
+            "tagged_km_lanes": 4851.8
+          },
+          "tertiary": {
+            "speed_kmh": 60.0,
+            "lanes": 2.0,
+            "tagged_km_speed": 2998.0,
+            "tagged_km_lanes": 4229.5
+          },
+          "local": {
+            "speed_kmh": 40.0,
+            "lanes": 2.0,
+            "tagged_km_speed": 7304.7,
+            "tagged_km_lanes": 7378.5
+          }
+        }
+      }
     }
   },
   "params": {
@@ -289,8 +560,8 @@
     "dubai": {
       "name": "Dubai",
       "country": "AE",
-      "cells": 1552,
-      "crashes": 32550,
+      "cells": 1553,
+      "crashes": 32556,
       "years": [
         2021,
         2022,
@@ -551,11 +822,11 @@
   },
   "gate": {
     "summary": {
-      "mean_deviance_gain_vs_baseline": 0.07022386497086781,
+      "mean_deviance_gain_vs_baseline": 0.08156141377290664,
       "beats_baseline_in": 6,
-      "mean_top_decile_lift": 3.3118795639361753,
-      "min_top_decile_lift": 2.6295941023375025,
-      "mean_cell_spearman": 0.7812252633409967
+      "mean_top_decile_lift": 3.3884612014391617,
+      "min_top_decile_lift": 2.4576345681692446,
+      "mean_cell_spearman": 0.7993150040253104
     },
     "checks": {
       "beats_baseline": true,
@@ -567,7 +838,7 @@
     "per_city": {
       "time_only": {
         "nyc": {
-          "deviance": 1.060546454675168,
+          "deviance": 1.0605468681002983,
           "top_decile_lift": 1.6702879241312398,
           "cell_spearman": null,
           "top10_cells_capture": 0.06668579783817762,
@@ -575,59 +846,59 @@
           "cells": 1100,
           "deciles": [
             {
-              "predicted": 0.0838699778310803,
+              "predicted": 0.08386004604090264,
               "observed": 0.1038961038961039,
               "lift": 0.26237035215020704
             },
             {
-              "predicted": 0.1349604670225913,
+              "predicted": 0.13505501122204863,
               "observed": 0.17813852813852815,
               "lift": 0.4498558329575425
             },
             {
-              "predicted": 0.2023186167350172,
+              "predicted": 0.20230053963221684,
               "observed": 0.2909090909090909,
               "lift": 0.7346369860205796
             },
             {
-              "predicted": 0.2833879027612789,
+              "predicted": 0.28336177918785177,
               "observed": 0.3426948051948052,
               "lift": 0.8654122084204485
             },
             {
-              "predicted": 0.3779989467198221,
+              "predicted": 0.37802118250807826,
               "observed": 0.3951298701298701,
               "lift": 0.997827245521256
             },
             {
-              "predicted": 0.44242846139731246,
+              "predicted": 0.44239880879855126,
               "observed": 0.44036796536796535,
               "lift": 1.1120676696866587
             },
             {
-              "predicted": 0.4889277265902222,
+              "predicted": 0.4889517122478867,
               "observed": 0.45735930735930735,
               "lift": 1.1549761543612238
             },
             {
-              "predicted": 0.55767223547142,
+              "predicted": 0.5576584393252855,
               "observed": 0.4968073593073593,
               "lift": 1.2545948974432555
             },
             {
-              "predicted": 0.6330959655501183,
+              "predicted": 0.6330916406636766,
               "observed": 0.5931818181818181,
               "lift": 1.4979707293075881
             },
             {
-              "predicted": 0.7552422973237352,
+              "predicted": 0.7552034377760993,
               "observed": 0.661417748917749,
               "lift": 1.6702879241312398
             }
           ]
         },
         "chicago": {
-          "deviance": 0.7990106413411625,
+          "deviance": 0.7990065273063113,
           "top_decile_lift": 1.8513385331824521,
           "cell_spearman": null,
           "top10_cells_capture": 0.031200599051501788,
@@ -635,59 +906,59 @@
           "cells": 856,
           "deciles": [
             {
-              "predicted": 0.0535463617349649,
+              "predicted": 0.053540110296568355,
               "observed": 0.06035741603504624,
               "lift": 0.24072660745952051
             },
             {
-              "predicted": 0.08706297828453118,
+              "predicted": 0.0871228469972492,
               "observed": 0.10145330644600514,
               "lift": 0.4046314749809221
             },
             {
-              "predicted": 0.13196029357446368,
+              "predicted": 0.13194896111274912,
               "observed": 0.16111536054516376,
               "lift": 0.6425847344282362
             },
             {
-              "predicted": 0.17972446467955244,
+              "predicted": 0.1797078636914438,
               "observed": 0.20116820805229121,
               "lift": 0.8023295799313281
             },
             {
-              "predicted": 0.24054948381692443,
+              "predicted": 0.24056387073069213,
               "observed": 0.24998261595160282,
               "lift": 0.9970186103882215
             },
             {
-              "predicted": 0.27848367922840894,
+              "predicted": 0.27846534432763853,
               "observed": 0.2806480773242473,
               "lift": 1.1193232577265262
             },
             {
-              "predicted": 0.31013276026095693,
+              "predicted": 0.3101474232235527,
               "observed": 0.28294277171267646,
               "lift": 1.1284753061668076
             },
             {
-              "predicted": 0.35250668202400665,
+              "predicted": 0.35248458318412995,
               "observed": 0.31903205618524444,
               "lift": 1.2724120680003228
             },
             {
-              "predicted": 0.40157639958968044,
+              "predicted": 0.4015868702599196,
               "observed": 0.3864394993045897,
               "lift": 1.541256663504852
             },
             {
-              "predicted": 0.4717841592054256,
+              "predicted": 0.47175938758053776,
               "observed": 0.4641863699582754,
               "lift": 1.8513385331824521
             }
           ]
         },
         "london": {
-          "deviance": 0.4883843577445203,
+          "deviance": 0.4883843716206159,
           "top_decile_lift": 2.108953921068995,
           "cell_spearman": null,
           "top10_cells_capture": 0.08066712862297197,
@@ -695,59 +966,59 @@
           "cells": 2296,
           "deciles": [
             {
-              "predicted": 0.025366577390804022,
+              "predicted": 0.025363856145543123,
               "observed": 0.017551136805537552,
               "lift": 0.1617635157517476
             },
             {
-              "predicted": 0.040937351851779435,
+              "predicted": 0.04096326018629873,
               "observed": 0.029035854094833172,
               "lift": 0.2676146789393756
             },
             {
-              "predicted": 0.0618711829502948,
+              "predicted": 0.06186626001042316,
               "observed": 0.048168407953750034,
               "lift": 0.44395363702621427
             },
             {
-              "predicted": 0.08190978898422209,
+              "predicted": 0.08190245376938866,
               "observed": 0.07201928810307728,
               "lift": 0.6637799804407014
             },
             {
-              "predicted": 0.10521145279139965,
+              "predicted": 0.10521811487298921,
               "observed": 0.1073030358022451,
               "lift": 0.9889796036875677
             },
             {
-              "predicted": 0.12035340717700022,
+              "predicted": 0.12034539388102954,
               "observed": 0.11723226090788894,
               "lift": 1.080494266217729
             },
             {
-              "predicted": 0.1326583536615251,
+              "predicted": 0.13266444301768218,
               "observed": 0.13027247038083634,
               "lift": 1.2006819300628238
             },
             {
-              "predicted": 0.14890525390343198,
+              "predicted": 0.14891064816488053,
               "observed": 0.1561454903689109,
               "lift": 1.4391457243320174
             },
             {
-              "predicted": 0.16905142207904916,
+              "predicted": 0.16904112779115915,
               "observed": 0.17844550451104427,
               "lift": 1.6446782051572504
             },
             {
-              "predicted": 0.19872646677119285,
+              "predicted": 0.19871569917527834,
               "observed": 0.22881883231359534,
               "lift": 2.108953921068995
             }
           ]
         },
         "paris": {
-          "deviance": 0.5067275716022471,
+          "deviance": 0.5067243804608482,
           "top_decile_lift": 1.690910992421234,
           "cell_spearman": null,
           "top10_cells_capture": 0.037301329873499836,
@@ -755,59 +1026,59 @@
           "cells": 1121,
           "deciles": [
             {
-              "predicted": 0.026106911051051968,
+              "predicted": 0.026104044374641276,
               "observed": 0.024265916210906388,
               "lift": 0.21175809592547046
             },
             {
-              "predicted": 0.041680371718742115,
+              "predicted": 0.04170772761366724,
               "observed": 0.042372431370466736,
               "lift": 0.3697657780055261
             },
             {
-              "predicted": 0.06497885934014827,
+              "predicted": 0.06497362380817961,
               "observed": 0.05400095576912866,
               "lift": 0.4712428524205765
             },
             {
-              "predicted": 0.08775460872417123,
+              "predicted": 0.08774685401276856,
               "observed": 0.07492168002973504,
               "lift": 0.6538089132403475
             },
             {
-              "predicted": 0.11279998743849642,
+              "predicted": 0.11280722090301662,
               "observed": 0.10502840758243509,
               "lift": 0.9165372291916424
             },
             {
-              "predicted": 0.12472980441229685,
+              "predicted": 0.1247212961962048,
               "observed": 0.13263951574364147,
               "lift": 1.1574873602228122
             },
             {
-              "predicted": 0.13736435624743565,
+              "predicted": 0.1373555021597964,
               "observed": 0.16040991875962407,
               "lift": 1.3998275881637774
             },
             {
-              "predicted": 0.15515600160240794,
+              "predicted": 0.15517695464712072,
               "observed": 0.17421547284022726,
               "lift": 1.5203026536793622
             },
             {
-              "predicted": 0.17865729826272841,
+              "predicted": 0.17864648721711318,
               "observed": 0.18431393372982158,
               "lift": 1.6084275293762957
             },
             {
-              "predicted": 0.21670688133736918,
+              "predicted": 0.21669536801695466,
               "observed": 0.1937659303313509,
               "lift": 1.690910992421234
             }
           ]
         },
         "berlin": {
-          "deviance": 0.5670709557449045,
+          "deviance": 0.5670735325429056,
           "top_decile_lift": 2.156441773449302,
           "cell_spearman": null,
           "top10_cells_capture": 0.03603744149765991,
@@ -815,838 +1086,838 @@
           "cells": 1128,
           "deciles": [
             {
-              "predicted": 0.032696142246844626,
+              "predicted": 0.03269276628586495,
               "observed": 0.016252440504458867,
               "lift": 0.12012100176899271
             },
             {
-              "predicted": 0.0526844603243544,
+              "predicted": 0.052716852704217554,
               "observed": 0.028494538546778535,
               "lift": 0.210601756348234
             },
             {
-              "predicted": 0.07826880408573228,
+              "predicted": 0.0782625622869586,
               "observed": 0.0457495646667722,
               "lift": 0.33813281991466454
             },
             {
-              "predicted": 0.10765400523405493,
+              "predicted": 0.10766365079028256,
               "observed": 0.06822858952034193,
               "lift": 0.5042742054782713
             },
             {
-              "predicted": 0.13318116176863695,
+              "predicted": 0.1331716205145548,
               "observed": 0.13076517150395778,
               "lift": 0.9664790585290958
             },
             {
-              "predicted": 0.14839774174657813,
+              "predicted": 0.14838739993219405,
               "observed": 0.1495514511873351,
               "lift": 1.1053275431281104
             },
             {
-              "predicted": 0.16562709740551343,
+              "predicted": 0.1656345449073115,
               "observed": 0.16839050131926123,
               "lift": 1.2445660515602683
             },
             {
-              "predicted": 0.18331093561461181,
+              "predicted": 0.18329854009259228,
               "observed": 0.20358839050131927,
               "lift": 1.504711948266849
             },
             {
-              "predicted": 0.206767837271212,
+              "predicted": 0.20677362017888812,
               "observed": 0.25023746701846966,
               "lift": 1.8494930167655255
             },
             {
-              "predicted": 0.24443179829127962,
+              "predicted": 0.2444184245851263,
               "observed": 0.29176781002638524,
               "lift": 2.156441773449302
             }
           ]
         },
         "dubai": {
-          "deviance": 0.38035640315715236,
-          "top_decile_lift": 1.425722115736761,
+          "deviance": 0.3802114514760106,
+          "top_decile_lift": 1.425631271196188,
           "cell_spearman": null,
-          "top10_cells_capture": 0.07195696032279758,
-          "crashes": 17844,
-          "cells": 1552,
+          "top10_cells_capture": 0.07195292799103391,
+          "crashes": 17845,
+          "cells": 1553,
           "deciles": [
             {
-              "predicted": 0.01307070952820098,
-              "observed": 0.026271381452788217,
-              "lift": 0.38387664842379443
+              "predicted": 0.013063066861142801,
+              "observed": 0.026254263922425358,
+              "lift": 0.38385219806200427
             },
             {
-              "predicted": 0.022728816182011648,
-              "observed": 0.031142133926516838,
-              "lift": 0.45504793944543226
+              "predicted": 0.022715580850062582,
+              "observed": 0.031121842781035605,
+              "lift": 0.45501895595087216
             },
             {
-              "predicted": 0.0354706671253432,
-              "observed": 0.04966633427935875,
-              "lift": 0.7257230068741808
+              "predicted": 0.03545001912607716,
+              "observed": 0.049633973400789545,
+              "lift": 0.7256767831975117
             },
             {
-              "predicted": 0.04736043331028438,
-              "observed": 0.06696325841834778,
-              "lift": 0.9784651505809419
+              "predicted": 0.047333008448386574,
+              "observed": 0.06691962745774405,
+              "lift": 0.9784028289288459
             },
             {
-              "predicted": 0.06394774361182791,
-              "observed": 0.08295620158011813,
-              "lift": 1.212153562833091
+              "predicted": 0.06391040387837914,
+              "observed": 0.08290532771176697,
+              "lift": 1.2121228143071365
             },
             {
-              "predicted": 0.07597796019085724,
-              "observed": 0.07175730612871059,
-              "lift": 1.0485156338699553
+              "predicted": 0.07593319410325475,
+              "observed": 0.0717516289766194,
+              "lift": 1.0490494259745535
             },
             {
-              "predicted": 0.08461737433190844,
-              "observed": 0.08000613661642313,
-              "lift": 1.1690473008753473
+              "predicted": 0.08456733481019037,
+              "observed": 0.07995400536604062,
+              "lift": 1.168972811208824
             },
             {
-              "predicted": 0.09581570162500627,
-              "observed": 0.08721666091358878,
-              "lift": 1.2744072685477181
+              "predicted": 0.09575917634702913,
+              "observed": 0.08715983135300881,
+              "lift": 1.2743260655267814
             },
             {
-              "predicted": 0.11099333936527124,
-              "observed": 0.0908219230621716,
-              "lift": 1.3270872523839035
+              "predicted": 0.11092779639587291,
+              "observed": 0.09076274434649291,
+              "lift": 1.32700269268576
             },
             {
-              "predicted": 0.13439348468633427,
-              "observed": 0.09757220112760327,
-              "lift": 1.425722115736761
+              "predicted": 0.13431441068304317,
+              "observed": 0.09750862399386738,
+              "lift": 1.425631271196188
             }
           ]
         }
       },
       "population": {
         "nyc": {
-          "deviance": 0.8937070953402295,
-          "top_decile_lift": 2.6727613113051554,
-          "cell_spearman": 0.7467906453718094,
-          "top10_cells_capture": 0.20400661391929378,
+          "deviance": 0.8961128459440176,
+          "top_decile_lift": 2.6820535946104758,
+          "cell_spearman": 0.7428929084002113,
+          "top10_cells_capture": 0.2006723240273849,
           "crashes": 73179,
           "cells": 1100,
           "deciles": [
             {
-              "predicted": 0.03849651450493497,
-              "observed": 0.05194805194805195,
-              "lift": 0.13118517607510352
+              "predicted": 0.03863960532901714,
+              "observed": 0.054058441558441556,
+              "lift": 0.13651457385315457
             },
             {
-              "predicted": 0.07189958070459208,
-              "observed": 0.08706709956709957,
-              "lift": 0.2198718211508766
+              "predicted": 0.07139422259969114,
+              "observed": 0.08674242424242425,
+              "lift": 0.21905191380040723
             },
             {
-              "predicted": 0.11340362125017703,
-              "observed": 0.14404761904761904,
-              "lift": 0.36376556115825576
+              "predicted": 0.11344293553179605,
+              "observed": 0.1435064935064935,
+              "lift": 0.36239904890747343
             },
             {
-              "predicted": 0.1696389212843092,
-              "observed": 0.2017857142857143,
-              "lift": 0.5095724183167302
+              "predicted": 0.16902482192943838,
+              "observed": 0.20292207792207792,
+              "lift": 0.512442094043373
             },
             {
-              "predicted": 0.2350057554928639,
-              "observed": 0.2688311688311688,
-              "lift": 0.6788832861886606
+              "predicted": 0.23429003938012002,
+              "observed": 0.2715909090909091,
+              "lift": 0.6858524986676505
             },
             {
-              "predicted": 0.3106508197813619,
-              "observed": 0.3305735930735931,
-              "lift": 0.8348023340029244
+              "predicted": 0.3112728770722077,
+              "observed": 0.3380952380952381,
+              "lift": 0.8537968542887987
             },
             {
-              "predicted": 0.40799357972288003,
-              "observed": 0.42483766233766235,
-              "lift": 1.0728487680892058
+              "predicted": 0.4106019160884265,
+              "observed": 0.4187770562770563,
+              "lift": 1.057543830880444
             },
             {
-              "predicted": 0.5624578031700613,
-              "observed": 0.5774350649350649,
-              "lift": 1.4582052228098223
+              "predicted": 0.5621115789646975,
+              "observed": 0.581926406926407,
+              "lift": 1.4695472744913158
             },
             {
-              "predicted": 0.8139268007324918,
-              "observed": 0.8149891774891775,
-              "lift": 2.0581041009032646
+              "predicted": 0.8123724950406459,
+              "observed": 0.8002164502164503,
+              "lift": 2.020798316456907
             },
             {
-              "predicted": 1.2364292007589248,
-              "observed": 1.0583874458874458,
-              "lift": 2.6727613113051554
+              "predicted": 1.2367521054665578,
+              "observed": 1.0620670995670995,
+              "lift": 2.6820535946104758
             }
           ]
         },
         "chicago": {
-          "deviance": 0.7635566426911102,
-          "top_decile_lift": 2.207183827275798,
-          "cell_spearman": 0.5299999429619455,
-          "top10_cells_capture": 0.1556424550018027,
+          "deviance": 0.7662228238669206,
+          "top_decile_lift": 2.1919293524705497,
+          "cell_spearman": 0.5061273905235227,
+          "top10_cells_capture": 0.1504007543611504,
           "crashes": 36057,
           "cells": 856,
           "deciles": [
             {
-              "predicted": 0.03541051753318264,
-              "observed": 0.04909255267366664,
-              "lift": 0.19579836966177588
+              "predicted": 0.03660931783296225,
+              "observed": 0.04770182880189138,
+              "lift": 0.19025167363736298
             },
             {
-              "predicted": 0.06117100447520049,
-              "observed": 0.07843682636812462,
-              "lift": 0.31283365577688843
+              "predicted": 0.060579015982329114,
+              "observed": 0.08038383978860997,
+              "lift": 0.32059903021106645
             },
             {
-              "predicted": 0.08795676557290939,
-              "observed": 0.11244002503302969,
-              "lift": 0.44845037357378414
+              "predicted": 0.08699024558783028,
+              "observed": 0.11376121271121618,
+              "lift": 0.4537197347969764
             },
             {
-              "predicted": 0.12648465599181757,
-              "observed": 0.15909881093108963,
-              "lift": 0.6345420251928374
+              "predicted": 0.12557498860443433,
+              "observed": 0.16069814338363117,
+              "lift": 0.6409207256209123
             },
             {
-              "predicted": 0.17385156296978688,
-              "observed": 0.1976218621792643,
-              "lift": 0.7881855050690751
+              "predicted": 0.1749150943000357,
+              "observed": 0.20089006327793615,
+              "lift": 0.8012202407264455
             },
             {
-              "predicted": 0.22773183347252882,
-              "observed": 0.2408038383978861,
-              "lift": 0.9604104166270963
+              "predicted": 0.23005522257110889,
+              "observed": 0.24275085181837147,
+              "lift": 0.9681757910612743
             },
             {
-              "predicted": 0.288104511704384,
-              "observed": 0.3013003268201099,
-              "lift": 1.201691693689058
+              "predicted": 0.28967711426389664,
+              "observed": 0.30693275850079965,
+              "lift": 1.2241558125879302
             },
             {
-              "predicted": 0.3558455809743208,
-              "observed": 0.3606842361449134,
-              "lift": 1.4385356139314893
+              "predicted": 0.35596582176589314,
+              "observed": 0.36082330853209094,
+              "lift": 1.4390902835339308
             },
             {
-              "predicted": 0.4503459929078784,
-              "observed": 0.4544506258692629,
-              "lift": 1.81250896095091
+              "predicted": 0.4498503583185834,
+              "observed": 0.44381084840055635,
+              "lift": 1.770073785583582
             },
             {
-              "predicted": 0.7004441281926579,
-              "observed": 0.5534075104311543,
-              "lift": 2.207183827275798
+              "predicted": 0.6971291095892749,
+              "observed": 0.5495827538247566,
+              "lift": 2.1919293524705497
             }
           ]
         },
         "london": {
-          "deviance": 0.44215740119446584,
-          "top_decile_lift": 3.326632278395938,
-          "cell_spearman": 0.6505160989523163,
-          "top10_cells_capture": 0.24919356765668682,
+          "deviance": 0.44085684594760066,
+          "top_decile_lift": 3.3519607528615296,
+          "cell_spearman": 0.6624658175744627,
+          "top10_cells_capture": 0.25798666698525724,
           "crashes": 41851,
           "cells": 2296,
           "deciles": [
             {
-              "predicted": 0.016210487221966847,
-              "observed": 0.011614341637933269,
-              "lift": 0.10704587157575025
+              "predicted": 0.016407865149757048,
+              "observed": 0.010810670676379851,
+              "lift": 0.09963867956939254
             },
             {
-              "predicted": 0.027039248149473012,
-              "observed": 0.020039924299380396,
-              "lift": 0.18470191680369408
+              "predicted": 0.027299734129741054,
+              "observed": 0.01967697612319498,
+              "lift": 0.18135673331695187
             },
             {
-              "predicted": 0.03861680404844147,
-              "observed": 0.026780390428538095,
-              "lift": 0.24682675298604914
+              "predicted": 0.0387335971131961,
+              "observed": 0.026702615819355506,
+              "lift": 0.2461099279531758
             },
             {
-              "predicted": 0.05550796759078421,
-              "observed": 0.0409612941694968,
-              "lift": 0.37752785064661926
+              "predicted": 0.055541090201905535,
+              "observed": 0.03943172685557255,
+              "lift": 0.3634302916667771
             },
             {
-              "predicted": 0.07595918513553593,
-              "observed": 0.06094936872942214,
-              "lift": 0.5617518840950645
+              "predicted": 0.07653714046549036,
+              "observed": 0.062271537085526144,
+              "lift": 0.573937909653911
             },
             {
-              "predicted": 0.09856136309966845,
-              "observed": 0.08931117621133954,
-              "lift": 0.8231540794162046
+              "predicted": 0.09922200599135848,
+              "observed": 0.08731496124231976,
+              "lift": 0.8047555702391225
             },
             {
-              "predicted": 0.12378707356553419,
-              "observed": 0.11648043968579058,
-              "lift": 1.0735649575666204
+              "predicted": 0.1242945123566152,
+              "observed": 0.11826925569699012,
+              "lift": 1.0900519333227068
             },
             {
-              "predicted": 0.15255517647388164,
-              "observed": 0.1504679438985819,
-              "lift": 1.3868174969322644
+              "predicted": 0.15322582503398458,
+              "observed": 0.14924947502138802,
+              "lift": 1.3755872380839158
             },
             {
-              "predicted": 0.19652155025417256,
-              "observed": 0.20745618583428393,
-              "lift": 1.912060874279866
+              "predicted": 0.19705178911232396,
+              "observed": 0.20758581354350306,
+              "lift": 1.9132556136414505
             },
             {
-              "predicted": 0.30023574579557044,
-              "observed": 0.3609353935497252,
-              "lift": 3.326632278395938
+              "predicted": 0.2966809633697584,
+              "observed": 0.3636835009851706,
+              "lift": 3.3519607528615296
             }
           ]
         },
         "paris": {
-          "deviance": 0.47133407384037035,
-          "top_decile_lift": 2.713613256130103,
-          "cell_spearman": 0.6109873212526122,
-          "top10_cells_capture": 0.2023539224317687,
+          "deviance": 0.4711066622525557,
+          "top_decile_lift": 2.76226923152178,
+          "cell_spearman": 0.6107013500995325,
+          "top10_cells_capture": 0.20587553866827302,
           "crashes": 21581,
           "cells": 1121,
           "deciles": [
             {
-              "predicted": 0.01619291698677099,
-              "observed": 0.016725959751500027,
-              "lift": 0.14596017552849716
+              "predicted": 0.016135594670773055,
+              "observed": 0.016938352891201613,
+              "lift": 0.14781363807489076
             },
             {
-              "predicted": 0.028487992523212533,
-              "observed": 0.02612435618329528,
-              "lift": 0.2279758932064146
+              "predicted": 0.028275088223848808,
+              "observed": 0.02713322359687782,
+              "lift": 0.23677984030178426
             },
             {
-              "predicted": 0.04345013315431678,
-              "observed": 0.03748738915733022,
-              "lift": 0.327136139438473
+              "predicted": 0.043482989510528175,
+              "observed": 0.0376997822970318,
+              "lift": 0.32898960198486654
             },
             {
-              "predicted": 0.06127441532480773,
-              "observed": 0.05686826315510009,
-              "lift": 0.4962645967968903
+              "predicted": 0.061625809315716075,
+              "observed": 0.055753199171666754,
+              "lift": 0.48653391842832383
             },
             {
-              "predicted": 0.08118695832992187,
-              "observed": 0.0753995645940636,
-              "lift": 0.6579792039697331
+              "predicted": 0.08179168436731553,
+              "observed": 0.07571815430361599,
+              "lift": 0.6607593977893236
             },
             {
-              "predicted": 0.10378207847523405,
-              "observed": 0.10290447618541922,
-              "lift": 0.8980026037277062
+              "predicted": 0.10437944375697107,
+              "observed": 0.1014708224924335,
+              "lift": 0.8854917315395494
             },
             {
-              "predicted": 0.1306056616173719,
-              "observed": 0.12610842669781766,
-              "lift": 1.1004933869212086
+              "predicted": 0.13013046836206332,
+              "observed": 0.12573673870333987,
+              "lift": 1.0972498274650198
             },
             {
-              "predicted": 0.16622892341250653,
-              "observed": 0.16343652100037168,
-              "lift": 1.4262394294498864
+              "predicted": 0.16523657760990235,
+              "observed": 0.16200286730738597,
+              "lift": 1.4137285572617295
             },
             {
-              "predicted": 0.21142917801597808,
-              "observed": 0.22992778249787596,
-              "lift": 2.0064797471043967
+              "predicted": 0.21086372469932443,
+              "observed": 0.22695412064570944,
+              "lift": 1.980529893562169
             },
             {
-              "predicted": 0.30330316053924333,
-              "observed": 0.3109600679694138,
-              "lift": 2.713613256130103
+              "predicted": 0.30402004590370313,
+              "observed": 0.316535683942226,
+              "lift": 2.76226923152178
             }
           ]
         },
         "berlin": {
-          "deviance": 0.5169225813207204,
-          "top_decile_lift": 3.2578690782459794,
-          "cell_spearman": 0.5467317674006402,
-          "top10_cells_capture": 0.24426677067082683,
+          "deviance": 0.5145235616474827,
+          "top_decile_lift": 3.3479645837020815,
+          "cell_spearman": 0.56246775320653,
+          "top10_cells_capture": 0.24469578783151327,
           "crashes": 25640,
           "cells": 1128,
           "deciles": [
             {
-              "predicted": 0.02334744950855308,
-              "observed": 0.008864967547886656,
-              "lift": 0.06552054641945057
+              "predicted": 0.02385364336822715,
+              "observed": 0.008759432219935623,
+              "lift": 0.06474053991445711
             },
             {
-              "predicted": 0.03797644780375719,
-              "observed": 0.020210015302622553,
-              "lift": 0.14937124570624744
+              "predicted": 0.03852235272343857,
+              "observed": 0.019787873990818425,
+              "lift": 0.14625121968627358
             },
             {
-              "predicted": 0.05322751430204114,
-              "observed": 0.03118568940952984,
-              "lift": 0.2304919222255672
+              "predicted": 0.05403494864003452,
+              "observed": 0.0303941744498971,
+              "lift": 0.22464187343811623
             },
             {
-              "predicted": 0.07633220475011435,
-              "observed": 0.05482560287056092,
-              "lift": 0.40521337934410206
+              "predicted": 0.07717115246829265,
+              "observed": 0.052451057991662706,
+              "lift": 0.3876632329817492
             },
             {
-              "predicted": 0.10182553961651385,
-              "observed": 0.07514511873350924,
-              "lift": 0.5553939383960582
+              "predicted": 0.10294050978294653,
+              "observed": 0.07350923482849604,
+              "lift": 0.543303199568616
             },
             {
-              "predicted": 0.12888500432001676,
-              "observed": 0.10575197889182059,
-              "lift": 0.7816077616191719
+              "predicted": 0.13108605851091318,
+              "observed": 0.10052770448548813,
+              "lift": 0.7429954021379853
             },
             {
-              "predicted": 0.1562638119537179,
-              "observed": 0.14559366754617414,
-              "lift": 1.0760757556423628
+              "predicted": 0.15870736339030644,
+              "observed": 0.1453298153034301,
+              "lift": 1.0741256364766465
             },
             {
-              "predicted": 0.1871104190223173,
-              "observed": 0.19551451187335092,
-              "lift": 1.445038301795924
+              "predicted": 0.18825388039041482,
+              "observed": 0.20158311345646437,
+              "lift": 1.4898910426074035
             },
             {
-              "predicted": 0.2319756252157471,
-              "observed": 0.2751451187335092,
-              "lift": 2.0335842660091625
+              "predicted": 0.23153767720077462,
+              "observed": 0.26770448548812664,
+              "lift": 1.9785909055359574
             },
             {
-              "predicted": 0.356080211284722,
-              "observed": 0.44079155672823217,
-              "lift": 3.2578690782459794
+              "predicted": 0.3469164989021081,
+              "observed": 0.4529815303430079,
+              "lift": 3.3479645837020815
             }
           ]
         },
         "dubai": {
-          "deviance": 0.37107467437831837,
-          "top_decile_lift": 1.8880730377032815,
-          "cell_spearman": 0.4516611213898618,
-          "top10_cells_capture": 0.14368975566016587,
-          "crashes": 17844,
-          "cells": 1552,
+          "deviance": 0.3708896355406929,
+          "top_decile_lift": 1.8879527329638197,
+          "cell_spearman": 0.45204965233374167,
+          "top10_cells_capture": 0.14368170355841972,
+          "crashes": 17845,
+          "cells": 1553,
           "deciles": [
             {
-              "predicted": 0.008292798833120304,
-              "observed": 0.01591623839840454,
-              "lift": 0.2325676045195251
+              "predicted": 0.008288896042977958,
+              "observed": 0.01586754053121766,
+              "lift": 0.2319924233542624
             },
             {
-              "predicted": 0.014937155410969134,
-              "observed": 0.025312571910715655,
-              "lift": 0.3698665517659917
+              "predicted": 0.01493003167654485,
+              "observed": 0.025181096929975853,
+              "lift": 0.3681618892361121
             },
             {
-              "predicted": 0.021377482117440245,
-              "observed": 0.036626524507171895,
-              "lift": 0.5351856923280638
+              "predicted": 0.02136683964659954,
+              "observed": 0.03671764209880802,
+              "lift": 0.5368327091144527
             },
             {
-              "predicted": 0.02891702076486763,
-              "observed": 0.04138221983585181,
-              "lift": 0.6046757717507654
+              "predicted": 0.028903829834309107,
+              "observed": 0.041316929209305894,
+              "lift": 0.6040768897968476
             },
             {
-              "predicted": 0.03795205062179257,
-              "observed": 0.051123724783309045,
-              "lift": 0.7470183537940409
+              "predicted": 0.0379268821128109,
+              "observed": 0.05113070141816788,
+              "lift": 0.7475597939369949
             },
             {
-              "predicted": 0.05029817338373673,
-              "observed": 0.06684820127329907,
-              "lift": 0.9767839389820054
+              "predicted": 0.05024857115659385,
+              "observed": 0.06676887696435416,
+              "lift": 0.9761987713929873
             },
             {
-              "predicted": 0.06961737255947477,
-              "observed": 0.08710159935565527,
-              "lift": 1.2727259924678396
+              "predicted": 0.06954987304314024,
+              "observed": 0.08696818704484477,
+              "lift": 1.2715241172736442
             },
             {
-              "predicted": 0.09538539474682366,
-              "observed": 0.10773597207839528,
-              "lift": 1.574234836126007
+              "predicted": 0.09531986619079398,
+              "observed": 0.10781908777309314,
+              "lift": 1.5763760872149675
             },
             {
-              "predicted": 0.13233945808250333,
-              "observed": 0.12311586698883903,
-              "lift": 1.7989654054697337
+              "predicted": 0.13226664535736296,
+              "observed": 0.12307397470295132,
+              "lift": 1.7994111681646856
             },
             {
-              "predicted": 0.22526303538541484,
-              "observed": 0.12921412955931424,
-              "lift": 1.8880730377032815
+              "predicted": 0.22517428400374986,
+              "observed": 0.1291299348409352,
+              "lift": 1.8879527329638197
             }
           ]
         }
       },
-      "roads": {
+      "roads_speed": {
         "nyc": {
-          "deviance": 0.8464362531229216,
-          "top_decile_lift": 2.8740485658453925,
-          "cell_spearman": 0.8356935851621168,
-          "top10_cells_capture": 0.2235477391054811,
+          "deviance": 0.8279449124727771,
+          "top_decile_lift": 2.942100875934353,
+          "cell_spearman": 0.8618989956474625,
+          "top10_cells_capture": 0.2398775605023299,
           "crashes": 73179,
           "cells": 1100,
           "deciles": [
             {
-              "predicted": 0.02659182290770008,
-              "observed": 0.015746753246753245,
-              "lift": 0.039765506497765744
+              "predicted": 0.019413014972651212,
+              "observed": 0.014826839826839827,
+              "lift": 0.03744243567143579
             },
             {
-              "predicted": 0.06266020563499254,
-              "observed": 0.059848484848484845,
-              "lift": 0.1511362549365255
+              "predicted": 0.05169755176725735,
+              "observed": 0.05524891774891775,
+              "lift": 0.1395209008048757
             },
             {
-              "predicted": 0.10433547860878244,
-              "observed": 0.11937229437229437,
-              "lift": 0.3014526025225816
+              "predicted": 0.08882755594507633,
+              "observed": 0.10687229437229437,
+              "lift": 0.26988616952950983
             },
             {
-              "predicted": 0.15293370254874486,
-              "observed": 0.179004329004329,
-              "lift": 0.45204225255879416
+              "predicted": 0.1350399560296476,
+              "observed": 0.17386363636363636,
+              "lift": 0.43906038617636206
             },
             {
-              "predicted": 0.21590432260474332,
-              "observed": 0.26266233766233765,
-              "lift": 0.6633050465297421
+              "predicted": 0.1972745696742008,
+              "observed": 0.24686147186147187,
+              "lift": 0.6234028888068981
             },
             {
-              "predicted": 0.3017644701572303,
-              "observed": 0.3612012987012987,
-              "lift": 0.912146927397204
+              "predicted": 0.2817334131961549,
+              "observed": 0.3425324675324675,
+              "lift": 0.8650022547452138
             },
             {
-              "predicted": 0.418718723573933,
-              "observed": 0.4773809523809524,
-              "lift": 1.20553710764017
+              "predicted": 0.4000166351535738,
+              "observed": 0.4557900432900433,
+              "lift": 1.1510132688339552
             },
             {
-              "predicted": 0.5702251553947869,
-              "observed": 0.5865259740259741,
-              "lift": 1.4811626286229655
+              "predicted": 0.5753349413978367,
+              "observed": 0.608982683982684,
+              "lift": 1.5378728870304321
             },
             {
-              "predicted": 0.7876255904009842,
-              "observed": 0.7600649350649351,
-              "lift": 1.9194031074488582
+              "predicted": 0.8365579556828434,
+              "observed": 0.7898809523809524,
+              "lift": 1.9946979324669645
             },
             {
-              "predicted": 1.3191431255706996,
-              "observed": 1.138095238095238,
-              "lift": 2.8740485658453925
+              "predicted": 1.3740070035833551,
+              "observed": 1.16504329004329,
+              "lift": 2.942100875934353
             }
           ]
         },
         "chicago": {
-          "deviance": 0.7213326995539925,
-          "top_decile_lift": 2.6295941023375025,
-          "cell_spearman": 0.7323460691464843,
-          "top10_cells_capture": 0.21008403361344538,
+          "deviance": 0.7235506343252287,
+          "top_decile_lift": 2.4576345681692446,
+          "cell_spearman": 0.7326387937341293,
+          "top10_cells_capture": 0.16751254957428516,
           "crashes": 36057,
           "cells": 856,
           "deciles": [
             {
-              "predicted": 0.015802218239072106,
-              "observed": 0.023642305820179402,
-              "lift": 0.09429383241501955
+              "predicted": 0.010978099135541486,
+              "observed": 0.025589319240664765,
+              "lift": 0.10205920684919763
             },
             {
-              "predicted": 0.0388127722265568,
-              "observed": 0.061122314164522636,
-              "lift": 0.24377729027294762
+              "predicted": 0.0368785437796364,
+              "observed": 0.06487726861831583,
+              "lift": 0.25875336953886247
             },
             {
-              "predicted": 0.06380231246109705,
-              "observed": 0.10270495793060287,
-              "lift": 0.4096235014028937
+              "predicted": 0.06807041072447852,
+              "observed": 0.08907586398720534,
+              "lift": 0.3552658803636472
             },
             {
-              "predicted": 0.09636112294759684,
-              "observed": 0.13448299840066755,
-              "lift": 0.5363655055607288
+              "predicted": 0.10434887343911241,
+              "observed": 0.12648633613795982,
+              "lift": 0.5044720034203546
             },
             {
-              "predicted": 0.14051312176539488,
-              "observed": 0.16695640080661986,
-              "lift": 0.6658808577307704
+              "predicted": 0.1524969359519718,
+              "observed": 0.170433210486058,
+              "lift": 0.6797475977918027
             },
             {
-              "predicted": 0.1957463971477238,
-              "observed": 0.2184827202558932,
-              "lift": 0.8713859454352689
+              "predicted": 0.21057588403708163,
+              "observed": 0.22321118141992907,
+              "lift": 0.8902447119182728
             },
             {
-              "predicted": 0.26268891875012224,
-              "observed": 0.2959460399137751,
-              "lift": 1.1803369139950681
+              "predicted": 0.28300699576438093,
+              "observed": 0.3057506432097907,
+              "lift": 1.2194411209671792
             },
             {
-              "predicted": 0.35288617066164457,
-              "observed": 0.3711842013768166,
-              "lift": 1.4804131689158069
+              "predicted": 0.37721270044600247,
+              "observed": 0.4050483276545442,
+              "lift": 1.6154752171102613
             },
             {
-              "predicted": 0.4921779035200618,
-              "observed": 0.4735048678720445,
-              "lift": 1.888503980889785
+              "predicted": 0.5051349465157455,
+              "observed": 0.48066759388038943,
+              "lift": 1.9170714518887053
             },
             {
-              "predicted": 0.8485688249348191,
-              "observed": 0.6593184979137692,
-              "lift": 2.6295941023375025
+              "predicted": 0.7586510213017874,
+              "observed": 0.6162030598052851,
+              "lift": 2.4576345681692446
             }
           ]
         },
         "london": {
-          "deviance": 0.40881085834802927,
-          "top_decile_lift": 3.8926997879146836,
-          "cell_spearman": 0.8473798443326122,
-          "top10_cells_capture": 0.3222623115337746,
+          "deviance": 0.4048385329126154,
+          "top_decile_lift": 4.003571600669727,
+          "cell_spearman": 0.866871743560556,
+          "top10_cells_capture": 0.31645599866191965,
           "crashes": 41851,
           "cells": 2296,
           "deciles": [
             {
-              "predicted": 0.01062604266554465,
-              "observed": 0.003759106110491795,
-              "lift": 0.03464654325554417
+              "predicted": 0.007520151660565632,
+              "observed": 0.003603556892126617,
+              "lift": 0.03321289318979751
             },
             {
-              "predicted": 0.020531824892785527,
-              "observed": 0.011381017810385502,
-              "lift": 0.10489539647713027
+              "predicted": 0.017377642793152608,
+              "observed": 0.011614341637933269,
+              "lift": 0.10704587157575025
             },
             {
-              "predicted": 0.03149656868180418,
-              "observed": 0.020299172996655693,
-              "lift": 0.1870913335799385
+              "predicted": 0.027520678851859416,
+              "observed": 0.021180618567391698,
+              "lift": 0.19521535061916956
             },
             {
-              "predicted": 0.04564159788437353,
-              "observed": 0.03183574002540637,
-              "lift": 0.29342038012281546
+              "predicted": 0.040841969888781374,
+              "observed": 0.03201721411349908,
+              "lift": 0.29509297186618655
             },
             {
-              "predicted": 0.06383149309047069,
-              "observed": 0.04759806081974438,
-              "lift": 0.4386969201184765
+              "predicted": 0.05848610434861187,
+              "observed": 0.043994503927617765,
+              "lift": 0.405484026928679
             },
             {
-              "predicted": 0.0857245144599703,
-              "observed": 0.07318590724081611,
-              "lift": 0.6745323559338012
+              "predicted": 0.08144737946071073,
+              "observed": 0.06989344878541985,
+              "lift": 0.644186762875497
             },
             {
-              "predicted": 0.1130608770915129,
-              "observed": 0.10061441941254246,
-              "lift": 0.9273326508604616
+              "predicted": 0.11215008746175988,
+              "observed": 0.10121069141627563,
+              "lift": 0.9328283094458236
             },
             {
-              "predicted": 0.14829106688238458,
-              "observed": 0.15145308894822804,
-              "lift": 1.3958972806819934
+              "predicted": 0.1540157107285721,
+              "observed": 0.1437274777694242,
+              "lift": 1.3246926607499094
             },
             {
-              "predicted": 0.20507772999364932,
-              "observed": 0.22251892564554598,
-              "lift": 2.050889588095987
+              "predicted": 0.21876382048289295,
+              "observed": 0.2233744685263922,
+              "lift": 2.058774867882445
             },
             {
-              "predicted": 0.3607146754187495,
-              "observed": 0.4223530021777455,
-              "lift": 3.8926997879146836
+              "predicted": 0.3668733598575434,
+              "observed": 0.4343824535932801,
+              "lift": 4.003571600669727
             }
           ]
         },
         "paris": {
-          "deviance": 0.4472843979637075,
-          "top_decile_lift": 3.1904418149685383,
-          "cell_spearman": 0.7864170085458085,
-          "top10_cells_capture": 0.24971039340160325,
+          "deviance": 0.4417072343742969,
+          "top_decile_lift": 3.4151860822539035,
+          "cell_spearman": 0.819025755399965,
+          "top10_cells_capture": 0.26875492331217277,
           "crashes": 21581,
           "cells": 1121,
           "deciles": [
             {
-              "predicted": 0.008076636243461291,
-              "observed": 0.00653108904582382,
-              "lift": 0.05699397330160365
+              "predicted": 0.006748165716682559,
+              "observed": 0.006318695906122232,
+              "lift": 0.05514051075521003
             },
             {
-              "predicted": 0.01905386157542349,
-              "observed": 0.020602134551054002,
-              "lift": 0.17978586700018062
+              "predicted": 0.015636961187973187,
+              "observed": 0.017044549461052407,
+              "lift": 0.14874036934808757
             },
             {
-              "predicted": 0.03126525106265898,
-              "observed": 0.0292040567089683,
-              "lift": 0.254851100129122
+              "predicted": 0.02548142827795013,
+              "observed": 0.03037221897732703,
+              "lift": 0.26504514413428687
             },
             {
-              "predicted": 0.04619665214842325,
-              "observed": 0.05049646896405246,
-              "lift": 0.44066072040508186
+              "predicted": 0.03867911850575606,
+              "observed": 0.04863802899166357,
+              "lift": 0.4244429231241377
             },
             {
-              "predicted": 0.06402650908350221,
-              "observed": 0.06844368926883662,
-              "lift": 0.5972783055753423
+              "predicted": 0.05569183955259957,
+              "observed": 0.0635055487707747,
+              "lift": 0.5541853013716908
             },
             {
-              "predicted": 0.08697160300926883,
-              "observed": 0.08814315297615886,
-              "lift": 0.76918695675335
+              "predicted": 0.0762733831153844,
+              "observed": 0.08479796102585886,
+              "lift": 0.7399949216476506
             },
             {
-              "predicted": 0.11772031062102296,
-              "observed": 0.11745340625497797,
-              "lift": 1.024964788155669
+              "predicted": 0.10454895988563521,
+              "observed": 0.11575426113736527,
+              "lift": 1.01013708778452
             },
             {
-              "predicted": 0.16136686185770607,
-              "observed": 0.16009132905007167,
-              "lift": 1.3970473943441868
+              "predicted": 0.1475823439743004,
+              "observed": 0.15674613709977167,
+              "lift": 1.3678553592384874
             },
             {
-              "predicted": 0.2260202514713028,
-              "observed": 0.23937977909940528,
-              "lift": 2.088963210149335
+              "predicted": 0.22564484538226526,
+              "observed": 0.23141461342395922,
+              "lift": 2.0194546738755106
             },
             {
-              "predicted": 0.3852486072302461,
-              "observed": 0.3656011045029737,
-              "lift": 3.1904418149685383
+              "predicted": 0.44966289905947066,
+              "observed": 0.39135514018691586,
+              "lift": 3.4151860822539035
             }
           ]
         },
         "berlin": {
-          "deviance": 0.45520092848234295,
-          "top_decile_lift": 4.407269314519282,
-          "cell_spearman": 0.8277186267148056,
-          "top10_cells_capture": 0.3372854914196568,
+          "deviance": 0.4463958603601972,
+          "top_decile_lift": 4.524276464462272,
+          "cell_spearman": 0.8358066739928225,
+          "top10_cells_capture": 0.35066302652106085,
           "crashes": 25640,
           "cells": 1128,
           "deciles": [
             {
-              "predicted": 0.015301747984075296,
-              "observed": 0.004168645454065749,
-              "lift": 0.03081025694724164
+              "predicted": 0.010830153611430006,
+              "observed": 0.004432483773943328,
+              "lift": 0.032760273209725285
             },
             {
-              "predicted": 0.028098503853344114,
-              "observed": 0.011028441770882804,
-              "lift": 0.08151067977181649
+              "predicted": 0.02348987832595855,
+              "observed": 0.010975674106907288,
+              "lift": 0.08112067651931976
             },
             {
-              "predicted": 0.042011937544672306,
-              "observed": 0.01910189435913672,
-              "lift": 0.1411811774038161
+              "predicted": 0.03703846336260553,
+              "observed": 0.017307793783969183,
+              "lift": 0.12792106681892731
             },
             {
-              "predicted": 0.058630530297924775,
-              "observed": 0.03334916363252599,
-              "lift": 0.24648205557793312
+              "predicted": 0.05317135718098776,
+              "observed": 0.03192443670518706,
+              "lift": 0.2359519677605214
             },
             {
-              "predicted": 0.07966609198328367,
-              "observed": 0.0533509234828496,
-              "lift": 0.3943140953078756
+              "predicted": 0.07321812599769893,
+              "observed": 0.0529287598944591,
+              "lift": 0.39119390464272924
             },
             {
-              "predicted": 0.10591178514038765,
-              "observed": 0.07720316622691292,
-              "lift": 0.5706048678886468
+              "predicted": 0.09942368439052744,
+              "observed": 0.07678100263852243,
+              "lift": 0.5674846772235006
             },
             {
-              "predicted": 0.1399393948972166,
-              "observed": 0.11445910290237467,
-              "lift": 0.8459616940878163
+              "predicted": 0.13421104686996946,
+              "observed": 0.11419525065963061,
+              "lift": 0.8440115749220998
             },
             {
-              "predicted": 0.18490276985878115,
-              "observed": 0.17271767810026384,
-              "lift": 1.2765480058780185
+              "predicted": 0.1812818061826028,
+              "observed": 0.1674934036939314,
+              "lift": 1.237935646396832
             },
             {
-              "predicted": 0.2555141425896155,
-              "observed": 0.27134564643799475,
-              "lift": 2.0055025500228454
+              "predicted": 0.25979358420743437,
+              "observed": 0.26485488126649076,
+              "lift": 1.9575296185462194
             },
             {
-              "predicted": 0.44304979544332757,
-              "observed": 0.5963060686015831,
-              "lift": 4.407269314519282
+              "predicted": 0.4805696291661687,
+              "observed": 0.6121372031662269,
+              "lift": 4.524276464462272
             }
           ]
         },
         "dubai": {
-          "deviance": 0.3460989209569649,
-          "top_decile_lift": 2.8772237980316553,
-          "cell_spearman": 0.6577964461441527,
-          "top10_cells_capture": 0.2665321676754091,
-          "crashes": 17844,
-          "cells": 1552,
+          "deviance": 0.3408137750017267,
+          "top_decile_lift": 2.98799761714547,
+          "cell_spearman": 0.6796480618169272,
+          "top10_cells_capture": 0.272233118520594,
+          "crashes": 17845,
+          "cells": 1553,
           "deciles": [
             {
-              "predicted": 0.005049987751170145,
-              "observed": 0.0076321239548975996,
-              "lift": 0.11152036939610964
+              "predicted": 0.004743388254990118,
+              "observed": 0.007512168947146526,
+              "lift": 0.10983216178124501
             },
             {
-              "predicted": 0.010926598523988095,
-              "observed": 0.016951752703842908,
-              "lift": 0.24769850890995204
+              "predicted": 0.011965414259899635,
+              "observed": 0.01617415967191752,
+              "lift": 0.23647536873308875
             },
             {
-              "predicted": 0.017139490077641775,
-              "observed": 0.024277057605277288,
-              "lift": 0.3547356473755648
+              "predicted": 0.019156909940509104,
+              "observed": 0.024184584722701314,
+              "lift": 0.35359231675492653
             },
             {
-              "predicted": 0.0242356427864313,
-              "observed": 0.03444043875124645,
-              "lift": 0.5032426719482735
+              "predicted": 0.027175490722565972,
+              "observed": 0.03131347974397302,
+              "lift": 0.4578207968126387
             },
             {
-              "predicted": 0.03287300158474357,
-              "observed": 0.04218761985119276,
-              "lift": 0.6164442529433195
+              "predicted": 0.036865255540051454,
+              "observed": 0.0447681103871215,
+              "lift": 0.6545351119328411
             },
             {
-              "predicted": 0.044180078221870055,
-              "observed": 0.05388509626447802,
-              "lift": 0.7873674321685127
+              "predicted": 0.049111039838791726,
+              "observed": 0.05511690302798007,
+              "lift": 0.805840317602248
             },
             {
-              "predicted": 0.06053236618778812,
-              "observed": 0.07582556667817282,
-              "lift": 1.1079609366397707
+              "predicted": 0.06541331774145989,
+              "observed": 0.07251820620927558,
+              "lift": 1.0602572189871022
             },
             {
-              "predicted": 0.08501318601485025,
-              "observed": 0.10033367851800713,
-              "lift": 1.466072741653839
+              "predicted": 0.08799239800967024,
+              "observed": 0.09750862399386738,
+              "lift": 1.425631271196188
             },
             {
-              "predicted": 0.1255596449130855,
-              "observed": 0.1319372530970736,
-              "lift": 1.9278632382604002
+              "predicted": 0.12569775362520777,
+              "observed": 0.13050977385971638,
+              "lift": 1.9081267603864076
             },
             {
-              "predicted": 0.27887099558500256,
-              "observed": 0.19690867947685345,
-              "lift": 2.8772237980316553
+              "predicted": 0.2558551516067858,
+              "observed": 0.2043694902261403,
+              "lift": 2.98799761714547
             }
           ]
         }
@@ -1654,5 +1925,23 @@
     },
     "best_summary": null
   },
-  "dubai_validation": null
+  "dubai_validation": null,
+  "road_features_retrain": {
+    "replaces": "global-2026.11.04-1",
+    "rules": {
+      "mapping": true,
+      "later_years": true,
+      "unseen_districts": true,
+      "six_city_gate": true,
+      "untouched_2026": true
+    },
+    "features_added": [
+      "km_fast",
+      "lane_km",
+      "fast_road",
+      "ring_km_fast",
+      "ring_lane_km",
+      "ring_fast_road"
+    ]
+  }
 }

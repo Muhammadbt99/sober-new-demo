@@ -27,6 +27,7 @@ import numpy as np
 from scipy.spatial import cKDTree
 
 from crash_model import risk_band
+from routing import NO_ROAD
 
 Point = tuple[float, float]  # (lat, lon)
 ScoreAt = Callable[[float, float], dict]
@@ -123,6 +124,18 @@ class ProviderError(RoutePlanningError):
 
 class NoRoutesError(RoutePlanningError):
     status = 502
+
+
+#: What the person sees when no road joins the two points they picked.
+NO_ROAD_MESSAGE = (
+    "No road connects these two points. Check that both are on land and reachable by car."
+)
+
+
+class NoRoadError(RoutePlanningError):
+    """The routers answered that no road joins the points: about the trip, not an outage."""
+
+    status = 422
 
 
 class GeometryError(RoutePlanningError):
@@ -322,6 +335,10 @@ def score_geometry(
         if method:
             # Which model scored a stretch outside NYC (the global crash model).
             segment["method"] = method
+        if (score.get("context") or {}).get("fast_road"):
+            # A motorway or trunk stretch (audit A-14): its score counts crashes,
+            # not traffic or speed, and its action says when crashes are more severe.
+            segment["fast_road"] = True
         segments.append(segment)
         if covered:
             risk_value = score.get("risk_score")
@@ -1145,6 +1162,8 @@ def plan_routes(
         raise ProviderError(f"Routing provider failed: {type(exc).__name__}") from exc
 
     if not raw_routes:
+        if provider_source == NO_ROAD:
+            raise NoRoadError(NO_ROAD_MESSAGE)
         raise NoRoutesError("Routing provider returned no routes")
 
     scored: list[dict] = []

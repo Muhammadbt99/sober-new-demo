@@ -1,0 +1,4 @@
+{
+  "error": "No road connects these two points. Check that both are on land and reachable by car.",
+  "schema_version": "1.0.0"
+}

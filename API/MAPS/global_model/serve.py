@@ -41,6 +41,23 @@ REFERENCE_MIN_JUNCTIONS = 5
 #: Slot predictions kept per region (a whole week is 168).
 SLOT_CACHE = 168
 
+#: A cell with this much motorway or trunk road is a fast road.
+FAST_ROAD_KM = 0.3
+#: A fast road whose recorded collisions are this much more often serious than
+#: Dubai's (1.2x: 17.5% against 14.6%), or this much more often rollovers
+#: (1.5x), gets words for it: the score counts serious crashes per hex and hour,
+#: so a road with fewer but more serious crashes can sit low on it. Design
+#: choices, not findings: Emirates Road (E611) is 1.31x and 1.97x, Sheikh Zayed
+#: Road (E11) 0.96x and 0.77x. See severity.py.
+SEVERE_SERIOUS_RATIO = 1.2
+SEVERE_ROLLOVER_RATIO = 1.5
+SEVERE_ACTION = (
+    "Crashes are rarer here than on the busiest roads, but more often serious. "
+    "Keep to the limit and leave a long gap."
+)
+TRUCK_ACTION = " Expect heavy trucks at any hour."
+SEVERITY_BASIS = {0: "dubai", 1: "hex", 2: "fast_roads", 3: "road"}
+
 
 @dataclass(frozen=True)
 class Region:
@@ -50,6 +67,7 @@ class Region:
     weekend_start: int  # 0 = Monday
     cells_file: str
     reference_file: str
+    severity_file: str = ""
 
 
 REGIONS = {
@@ -60,6 +78,7 @@ REGIONS = {
         weekend_start=5,
         cells_file="uae_cells.csv.gz",
         reference_file="uae_reference.npy",
+        severity_file="uae_severity.json",
     ),
 }
 
@@ -109,6 +128,8 @@ class RegionModel:
         #: Mapped nightlife venues in each cell and its six neighbours (~1 km).
         self.bars = (table["nightlife"] + table["ring_nightlife"]).to_numpy(dtype=np.int64)
         self.reference: np.ndarray | None = None
+        #: Dubai-wide collision severity (severity.py), when published.
+        self.severity: dict | None = None
         self._slots: "OrderedDict[tuple[int, int], np.ndarray]" = OrderedDict()
         self._lock = threading.Lock()
         self._week_means: dict[int, float] = {}
@@ -250,6 +271,10 @@ class GlobalModel:
                     region_model.reference = np.load(reference)
                 else:
                     region_model.reference = region_model.build_reference()
+                severity = self._path(region.severity_file) if region.severity_file else ""
+                if severity and os.path.exists(severity) and "sev_serious_share" in table:
+                    with open(severity, encoding="utf-8") as handle:
+                        region_model.severity = json.load(handle)
                 self.regions[key] = region_model
             if not self.regions:
                 raise RuntimeError("no region tables")
@@ -381,6 +406,13 @@ class GlobalModel:
         week_mean = region.week_mean(row)
         time_ratio = rate / week_mean if week_mean > 0 else 1.0
         expected = REFERENCE_RATE * rate
+        # Motorway or trunk road in the cell: the crash counts here say
+        # nothing about traffic volume, so the app says so.
+        fast_road = float(record.get("km_motorway", 0) + record.get("km_trunk", 0)) >= FAST_ROAD_KM
+        severity = self._severity(region, record, fast_road)
+        action = action_for_band(level)
+        if severity and severity["more_severe"] and level in ("LOW", "MEDIUM"):
+            action = SEVERE_ACTION + (TRUCK_ACTION if severity["truck_all_hours"] else "")
         return {
             "cell": cells.index[row],
             "coverage": "context",
@@ -394,13 +426,14 @@ class GlobalModel:
             "nightlife_points": night,
             "risk_score": round(total, 1),
             "risk_level": level,
-            "action": action_for_band(level),
+            "action": action,
             "reasons": (
                 [f"In the top {100 - CRASH_ONLY_CRITICAL_PERCENTILE:.0f}% of crash risk here: "
                  f"at least {CRITICAL_SCORE:.0f} on crash risk alone"]
                 if round(percentile, 1) >= CRASH_ONLY_CRITICAL_PERCENTILE
                 else []
-            ) + self._reasons(region, record, hour, day_of_week, time_ratio, bars, night),
+            ) + self._reasons(region, record, hour, day_of_week, time_ratio, bars, night)
+            + self._severity_reasons(severity),
             "cell_area_km2": CELL_AREA_KM2,
             "bars": bars,
             "context": {
@@ -411,9 +444,10 @@ class GlobalModel:
                 "country_name": region.region.name,
                 "road_class": (road or {}).get("class"),
                 "road_name": (road or {}).get("name"),
-                # Motorway or trunk road in the cell: the crash counts here say
-                # nothing about traffic volume, so the app says so.
-                "fast_road": float(record.get("km_motorway", 0) + record.get("km_trunk", 0)) >= 0.3,
+                "fast_road": fast_road,
+                # How often recorded collisions here are serious: a second
+                # number beside the score, not part of it (severity.py).
+                "severity": severity,
                 "relative_rate": round(rate, 4),
                 "time_ratio": round(time_ratio, 2),
                 "index": round(rate, 4),
@@ -425,6 +459,64 @@ class GlobalModel:
                 ),
             },
         }
+
+    @staticmethod
+    def _severity(region: RegionModel, record, fast_road: bool) -> dict | None:
+        """The cell's collision severity against Dubai's, or None if not published."""
+        means = region.severity
+        if not means or "sev_serious_share" not in record:
+            return None
+        serious = float(record["sev_serious_share"])
+        rollover = float(record["sev_rollover_share"])
+        serious_ratio = serious / means["serious_share"] if means["serious_share"] > 0 else 1.0
+        rollover_ratio = rollover / means["rollover_share"] if means["rollover_share"] > 0 else 1.0
+        road = record.get("sev_road")
+        road = road if isinstance(road, str) and road else None
+        basis = SEVERITY_BASIS.get(int(record.get("sev_basis", 0)), "dubai")
+        return {
+            "serious_share": round(serious, 3),
+            "rollover_share": round(rollover, 3),
+            "dubai_serious_share": round(means["serious_share"], 3),
+            "dubai_rollover_share": round(means["rollover_share"], 3),
+            "serious_ratio": round(serious_ratio, 2),
+            "rollover_ratio": round(rollover_ratio, 2),
+            "collisions": int(record.get("sev_collisions", 0)),
+            "basis": basis,
+            "road": road,
+            # Outside the hexes Dubai Police record: described by its road's Dubai stretch.
+            "recorded_here": bool(record.get("reference", 0)) and basis in ("road", "hex"),
+            "more_severe": bool(
+                fast_road
+                and basis in ("road", "hex")
+                and (serious_ratio >= SEVERE_SERIOUS_RATIO or rollover_ratio >= SEVERE_ROLLOVER_RATIO)
+            ),
+            "truck_all_hours": bool(fast_road and record.get("truck_all_hours", 0)),
+            "source": means.get("source"),
+        }
+
+    @staticmethod
+    def _severity_reasons(severity: dict | None) -> list[str]:
+        if not severity or not severity["more_severe"]:
+            return []
+        where = (
+            f"on {severity['road']}" + ("" if severity["recorded_here"] else "'s Dubai stretch")
+            if severity["basis"] == "road" and severity["road"]
+            else "in this hex"
+        )
+        line = (
+            f"Fewer crashes than the busiest roads, but more serious ones: {where}, "
+            f"{severity['serious_share']:.0%} of Dubai Police collisions were rated serious "
+            f"(Dubai: {severity['dubai_serious_share']:.0%})"
+        )
+        if severity["rollover_ratio"] >= 1.25:
+            line += f" and {severity['rollover_share']:.0%} were rollovers (Dubai: {severity['dubai_rollover_share']:.0%})"
+        reasons = [line + ", 2021-2025"]
+        if severity["truck_all_hours"]:
+            reasons.append(
+                "Open to heavy trucks at all hours: Emirates Road is exempt from Dubai's "
+                "peak-time truck restrictions (RTA, from 1 October 2026)"
+            )
+        return reasons
 
     def _reasons(self, region: RegionModel, record, hour: int, day: int, time_ratio: float, bars: int, night: int) -> list[str]:
         """Only what the served model reads (the hour, junctions, roads, people), plus

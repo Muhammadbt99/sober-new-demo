@@ -9,8 +9,11 @@ export function errorMessage(error: unknown): string {
     return "The answer came back in a form this version of the app can't read. Reload the page and try again.";
   }
   if (error instanceof ApiError) {
+    // "No road joins these points" comes back as a 4xx in plain words and is
+    // shown as sent (below). A 502 "no routes" means every routing service
+    // failed or is resting after failures, so it is not about the trip.
     if (error.status === 502 && /no routes/i.test(error.message)) {
-      return "No drivable route was found between these two places.";
+      return "The routing services are not answering right now. Try again in a moment.";
     }
     if (error.status === 504 || /provider failed/i.test(error.message)) {
       return "The routing services did not answer in time. Try again in a moment.";

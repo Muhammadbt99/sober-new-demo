@@ -102,10 +102,12 @@ def study_area(crash_cells: pd.Series) -> list[str]:
 def cell_table(cells: list[str], osm: pd.DataFrame, people: dict[str, float]) -> pd.DataFrame:
     """Features of each cell and of its six neighbours (summed)."""
     own = osm.reindex(cells).fillna(0.0)
+    # Only model features get a ring_ version (not the tag-coverage columns).
+    features = osm[FEATURES]
     ring_rows = []
     for cell in cells:
         ring = h3.grid_ring(cell, 1)
-        ring_rows.append(osm.reindex(ring).fillna(0.0).sum(axis=0).to_numpy())
+        ring_rows.append(features.reindex(ring).fillna(0.0).sum(axis=0).to_numpy())
     ring = pd.DataFrame(ring_rows, index=cells, columns=[f"ring_{f}" for f in FEATURES])
     table = pd.concat([own, ring], axis=1)
     table["population"] = [people.get(cell, 0.0) for cell in cells]
@@ -166,6 +168,7 @@ def build_city(key: str) -> dict:
         "crashes_total": int(len(crashes)),
         "crashes_in_area": int(counts.sum()),
         "cells": len(cells),
+        "road_defaults": osm.attrs.get("road_defaults"),
         "built_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
     }
     os.makedirs(WORK, exist_ok=True)
@@ -198,6 +201,7 @@ def build_uae() -> dict:
         "weekend_start": 5,
         "cells": len(cells),
         "populated_cells": len(populated),
+        "road_defaults": osm.attrs.get("road_defaults"),
         "built_at": time.strftime("%Y-%m-%dT%H:%M:%S"),
     }
     with open(os.path.join(WORK, "uae_meta.json"), "w", encoding="utf-8") as handle:

@@ -1,0 +1,351 @@
+{
+  "version": "global-2026.12.04-1",
+  "replaces": "global-2026.11.04-1",
+  "adopted": true,
+  "rules": {
+    "mapping": true,
+    "later_years": true,
+    "unseen_districts": true,
+    "six_city_gate": true,
+    "untouched_2026": true
+  },
+  "features_added": [
+    "km_fast",
+    "lane_km",
+    "fast_road",
+    "ring_km_fast",
+    "ring_lane_km",
+    "ring_fast_road"
+  ],
+  "tag_coverage": {
+    "maxspeed": {
+      "training_cities": {
+        "nyc": 0.6591508643640767,
+        "chicago": 0.3326618209899221,
+        "london": 0.9441040092479788,
+        "paris": 0.8283612999247429,
+        "berlin": 0.9958455994400076
+      },
+      "region": 0.7699515180119924,
+      "share_of_least_mapped_city": 2.314517234712419,
+      "usable": true
+    },
+    "lanes": {
+      "training_cities": {
+        "nyc": 0.8333659135665769,
+        "chicago": 0.7045387864757636,
+        "london": 0.7233683395781877,
+        "paris": 0.8202174623949321,
+        "berlin": 0.9608786128181754
+      },
+      "region": 0.9901946041717393,
+      "share_of_least_mapped_city": 1.4054508043835034,
+      "usable": true
+    }
+  },
+  "road_defaults": {
+    "nyc": {
+      "motorway": {
+        "speed_kmh": 80.4672,
+        "lanes": 2.0,
+        "tagged_km_speed": 1419.8,
+        "tagged_km_lanes": 2192.5
+      },
+      "trunk": {
+        "speed_kmh": 72.42048,
+        "lanes": 2.0,
+        "tagged_km_speed": 153.6,
+        "tagged_km_lanes": 360.3
+      },
+      "primary": {
+        "speed_kmh": 40.2336,
+        "lanes": 3.0,
+        "tagged_km_speed": 620.5,
+        "tagged_km_lanes": 928.6
+      },
+      "secondary": {
+        "speed_kmh": 40.2336,
+        "lanes": 2.0,
+        "tagged_km_speed": 748.4,
+        "tagged_km_lanes": 1070.7
+      },
+      "tertiary": {
+        "speed_kmh": 40.2336,
+        "lanes": 2.0,
+        "tagged_km_speed": 575.7,
+        "tagged_km_lanes": 844.8
+      },
+      "local": {
+        "speed_kmh": 40.2336,
+        "lanes": 1.0,
+        "tagged_km_speed": 2175.6,
+        "tagged_km_lanes": 1991.0
+      }
+    },
+    "chicago": {
+      "motorway": {
+        "speed_kmh": 88.51392000000001,
+        "lanes": 3.0,
+        "tagged_km_speed": 541.6,
+        "tagged_km_lanes": 789.5
+      },
+      "trunk": {
+        "speed_kmh": 72.42048,
+        "lanes": 3.0,
+        "tagged_km_speed": 68.4,
+        "tagged_km_lanes": 81.6
+      },
+      "primary": {
+        "speed_kmh": 56.327040000000004,
+        "lanes": 3.0,
+        "tagged_km_speed": 327.7,
+        "tagged_km_lanes": 512.4
+      },
+      "secondary": {
+        "speed_kmh": 48.28032,
+        "lanes": 3.0,
+        "tagged_km_speed": 380.6,
+        "tagged_km_lanes": 926.4
+      },
+      "tertiary": {
+        "speed_kmh": 48.28032,
+        "lanes": 2.0,
+        "tagged_km_speed": 261.1,
+        "tagged_km_lanes": 421.0
+      },
+      "local": {
+        "speed_kmh": 40.2336,
+        "lanes": 2.0,
+        "tagged_km_speed": 1000.5,
+        "tagged_km_lanes": 346.3
+      }
+    },
+    "london": {
+      "motorway": {
+        "speed_kmh": 112.65408000000001,
+        "lanes": 3.0,
+        "tagged_km_speed": 584.1,
+        "tagged_km_lanes": 588.8
+      },
+      "trunk": {
+        "speed_kmh": 64.37376,
+        "lanes": 2.0,
+        "tagged_km_speed": 1299.4,
+        "tagged_km_lanes": 1225.4
+      },
+      "primary": {
+        "speed_kmh": 48.28032,
+        "lanes": 2.0,
+        "tagged_km_speed": 1698.3,
+        "tagged_km_lanes": 1195.4
+      },
+      "secondary": {
+        "speed_kmh": 48.28032,
+        "lanes": 2.0,
+        "tagged_km_speed": 768.2,
+        "tagged_km_lanes": 486.2
+      },
+      "tertiary": {
+        "speed_kmh": 48.28032,
+        "lanes": 2.0,
+        "tagged_km_speed": 1681.7,
+        "tagged_km_lanes": 988.1
+      },
+      "local": {
+        "speed_kmh": 32.18688,
+        "lanes": 2.0,
+        "tagged_km_speed": 9257.4,
+        "tagged_km_lanes": 1380.4
+      }
+    },
+    "paris": {
+      "motorway": {
+        "speed_kmh": 90.0,
+        "lanes": 2.0,
+        "tagged_km_speed": 635.3,
+        "tagged_km_lanes": 667.7
+      },
+      "trunk": {
+        "speed_kmh": 70.0,
+        "lanes": 2.0,
+        "tagged_km_speed": 369.1,
+        "tagged_km_lanes": 379.9
+      },
+      "primary": {
+        "speed_kmh": 50.0,
+        "lanes": 2.0,
+        "tagged_km_speed": 1018.2,
+        "tagged_km_lanes": 1041.8
+      },
+      "secondary": {
+        "speed_kmh": 50.0,
+        "lanes": 2.0,
+        "tagged_km_speed": 1100.1,
+        "tagged_km_lanes": 995.7
+      },
+      "tertiary": {
+        "speed_kmh": 30.0,
+        "lanes": 2.0,
+        "tagged_km_speed": 950.3,
+        "tagged_km_lanes": 710.3
+      },
+      "local": {
+        "speed_kmh": 30.0,
+        "lanes": 1.0,
+        "tagged_km_speed": 5359.5,
+        "tagged_km_lanes": 1365.0
+      }
+    },
+    "berlin": {
+      "motorway": {
+        "speed_kmh": 80.0,
+        "lanes": 3.0,
+        "tagged_km_speed": 398.1,
+        "tagged_km_lanes": 410.0
+      },
+      "trunk": {
+        "speed_kmh": 100.0,
+        "lanes": 2.0,
+        "tagged_km_speed": 99.0,
+        "tagged_km_lanes": 108.1
+      },
+      "primary": {
+        "speed_kmh": 50.0,
+        "lanes": 2.0,
+        "tagged_km_speed": 456.9,
+        "tagged_km_lanes": 456.8
+      },
+      "secondary": {
+        "speed_kmh": 50.0,
+        "lanes": 2.0,
+        "tagged_km_speed": 1279.3,
+        "tagged_km_lanes": 1185.4
+      },
+      "tertiary": {
+        "speed_kmh": 50.0,
+        "lanes": 2.0,
+        "tagged_km_speed": 898.3,
+        "tagged_km_lanes": 661.1
+      },
+      "local": {
+        "speed_kmh": 30.0,
+        "lanes": 2.0,
+        "tagged_km_speed": 5582.5,
+        "tagged_km_lanes": 808.4
+      }
+    },
+    "uae": {
+      "motorway": {
+        "speed_kmh": 120.0,
+        "lanes": 3.0,
+        "tagged_km_speed": 4091.4,
+        "tagged_km_lanes": 5734.0
+      },
+      "trunk": {
+        "speed_kmh": 100.0,
+        "lanes": 2.0,
+        "tagged_km_speed": 3615.1,
+        "tagged_km_lanes": 4650.5
+      },
+      "primary": {
+        "speed_kmh": 80.0,
+        "lanes": 2.0,
+        "tagged_km_speed": 3088.9,
+        "tagged_km_lanes": 5569.0
+      },
+      "secondary": {
+        "speed_kmh": 80.0,
+        "lanes": 2.0,
+        "tagged_km_speed": 2690.7,
+        "tagged_km_lanes": 4851.8
+      },
+      "tertiary": {
+        "speed_kmh": 60.0,
+        "lanes": 2.0,
+        "tagged_km_speed": 2998.0,
+        "tagged_km_lanes": 4229.5
+      },
+      "local": {
+        "speed_kmh": 40.0,
+        "lanes": 2.0,
+        "tagged_km_speed": 7304.7,
+        "tagged_km_lanes": 7378.5
+      }
+    }
+  },
+  "dubai_2026": {
+    "newest_file": "traffic_incidents_2026-12-04_04-47-11_0001.csv",
+    "serious_records": 9301
+  },
+  "later_years": {
+    "before": {
+      "deviance": 0.3127086792581617,
+      "top_decile_lift": 3.9866119745635547,
+      "cell_spearman": 0.8321910073941639,
+      "top10_cells_capture": 0.3572429251891286,
+      "crashes": 17845,
+      "cells": 1553
+    },
+    "after": {
+      "deviance": 0.3109472444206714,
+      "top_decile_lift": 4.006225612335514,
+      "cell_spearman": 0.8402020158879229,
+      "top10_cells_capture": 0.3588119921546652,
+      "crashes": 17845,
+      "cells": 1553
+    }
+  },
+  "unseen_districts": {
+    "before": {
+      "deviance": 0.33483539264539386,
+      "top_decile_lift": 3.3359995901851054,
+      "cell_spearman": 0.7307735072441408,
+      "top10_cells_capture": 0.29627346595685067,
+      "crashes": 17845,
+      "cells": 1553
+    },
+    "after": {
+      "deviance": 0.33198896209910295,
+      "top_decile_lift": 3.349448941800164,
+      "cell_spearman": 0.7382230270149578,
+      "top10_cells_capture": 0.3025497338189969,
+      "crashes": 17845,
+      "cells": 1553
+    }
+  },
+  "six_city_gate": {
+    "summary": {
+      "mean_deviance_gain_vs_baseline": 0.08156141377290664,
+      "beats_baseline_in": 6,
+      "mean_top_decile_lift": 3.3884612014391617,
+      "min_top_decile_lift": 2.4576345681692446,
+      "mean_cell_spearman": 0.7993150040253104
+    },
+    "checks": {
+      "beats_baseline": true,
+      "mean_top_decile_lift": true,
+      "min_top_decile_lift": true,
+      "mean_cell_spearman": true,
+      "passed": true
+    }
+  },
+  "untouched_2026": {
+    "before": {
+      "deviance": 0.20539114727187494,
+      "top_decile_lift": 3.8512578406547116,
+      "cell_spearman": 0.8174618586853636,
+      "top10_cells_capture": 0.3386732609396839,
+      "crashes": 9301,
+      "cells": 1553
+    },
+    "after": {
+      "deviance": 0.2041312896956975,
+      "top_decile_lift": 3.896414967764566,
+      "cell_spearman": 0.8290421463105994,
+      "top10_cells_capture": 0.3457692721212773,
+      "crashes": 9301,
+      "cells": 1553
+    }
+  },
+  "created_at": "2026-12-04T09:48:47.098863+00:00"
+}

@@ -1,0 +1,218 @@
+{
+  "serious_share": 0.14611376656240116,
+  "rollover_share": 0.05916775032509753,
+  "collisions": 227624,
+  "fast_road_serious_share": 0.16398149295658282,
+  "fast_road_rollover_share": 0.06625149750072293,
+  "fast_road_collisions": 96828,
+  "source": "Dubai Police traffic incidents (data.dubai), collisions 2021-2025",
+  "years": [
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+  ],
+  "prior_collisions": 100.0,
+  "road_min_collisions": 500,
+  "roads": {
+    "D50": {
+      "collisions": 737,
+      "serious_share": 0.19674355495251017,
+      "rollover_share": 0.09633649932157395,
+      "hexes_with_records": 18
+    },
+    "D54": {
+      "collisions": 4668,
+      "serious_share": 0.1655955441302485,
+      "rollover_share": 0.07626392459297343,
+      "hexes_with_records": 69
+    },
+    "D57": {
+      "collisions": 2304,
+      "serious_share": 0.13541666666666666,
+      "rollover_share": 0.0763888888888889,
+      "hexes_with_records": 26
+    },
+    "D59": {
+      "collisions": 746,
+      "serious_share": 0.19436997319034852,
+      "rollover_share": 0.10723860589812333,
+      "hexes_with_records": 6
+    },
+    "D61": {
+      "collisions": 5877,
+      "serious_share": 0.19040326697294538,
+      "rollover_share": 0.06976348477114173,
+      "hexes_with_records": 23
+    },
+    "D62": {
+      "collisions": 4010,
+      "serious_share": 0.1860349127182045,
+      "rollover_share": 0.056608478802992516,
+      "hexes_with_records": 24
+    },
+    "D63": {
+      "collisions": 6519,
+      "serious_share": 0.17134529835864395,
+      "rollover_share": 0.06534744592728946,
+      "hexes_with_records": 45
+    },
+    "D64": {
+      "collisions": 1377,
+      "serious_share": 0.16848220769789396,
+      "rollover_share": 0.054466230936819175,
+      "hexes_with_records": 5
+    },
+    "D67": {
+      "collisions": 2685,
+      "serious_share": 0.15418994413407822,
+      "rollover_share": 0.055121042830540035,
+      "hexes_with_records": 9
+    },
+    "D68": {
+      "collisions": 2799,
+      "serious_share": 0.16648803143979993,
+      "rollover_share": 0.0632368703108253,
+      "hexes_with_records": 12
+    },
+    "D69": {
+      "collisions": 2405,
+      "serious_share": 0.17297297297297298,
+      "rollover_share": 0.083991683991684,
+      "hexes_with_records": 10
+    },
+    "D71": {
+      "collisions": 3790,
+      "serious_share": 0.13430079155672822,
+      "rollover_share": 0.050395778364116094,
+      "hexes_with_records": 6
+    },
+    "D72": {
+      "collisions": 3360,
+      "serious_share": 0.1,
+      "rollover_share": 0.03988095238095238,
+      "hexes_with_records": 8
+    },
+    "D73": {
+      "collisions": 1971,
+      "serious_share": 0.1598173515981735,
+      "rollover_share": 0.0517503805175038,
+      "hexes_with_records": 7
+    },
+    "D75": {
+      "collisions": 1132,
+      "serious_share": 0.1598939929328622,
+      "rollover_share": 0.045936395759717315,
+      "hexes_with_records": 6
+    },
+    "D77": {
+      "collisions": 2567,
+      "serious_share": 0.16634203350214258,
+      "rollover_share": 0.10167510712894429,
+      "hexes_with_records": 24
+    },
+    "D78": {
+      "collisions": 3722,
+      "serious_share": 0.1826974744760881,
+      "rollover_share": 0.05051047823750672,
+      "hexes_with_records": 7
+    },
+    "D79": {
+      "collisions": 3445,
+      "serious_share": 0.13149492017416545,
+      "rollover_share": 0.03715529753265602,
+      "hexes_with_records": 7
+    },
+    "D83": {
+      "collisions": 3045,
+      "serious_share": 0.22528735632183908,
+      "rollover_share": 0.07914614121510673,
+      "hexes_with_records": 22
+    },
+    "D86": {
+      "collisions": 3253,
+      "serious_share": 0.0906855210574854,
+      "rollover_share": 0.028281586228097143,
+      "hexes_with_records": 5
+    },
+    "D88": {
+      "collisions": 1988,
+      "serious_share": 0.13682092555331993,
+      "rollover_share": 0.039235412474849095,
+      "hexes_with_records": 2
+    },
+    "D89": {
+      "collisions": 6741,
+      "serious_share": 0.16466399643969737,
+      "rollover_share": 0.049399198931909215,
+      "hexes_with_records": 27
+    },
+    "D92": {
+      "collisions": 7867,
+      "serious_share": 0.14681581288928436,
+      "rollover_share": 0.04563365959069531,
+      "hexes_with_records": 33
+    },
+    "D93": {
+      "collisions": 3366,
+      "serious_share": 0.20796197266785502,
+      "rollover_share": 0.048425430778371956,
+      "hexes_with_records": 17
+    },
+    "D94": {
+      "collisions": 11000,
+      "serious_share": 0.09809090909090909,
+      "rollover_share": 0.04354545454545455,
+      "hexes_with_records": 34
+    },
+    "D95": {
+      "collisions": 1617,
+      "serious_share": 0.16821273964131106,
+      "rollover_share": 0.05627705627705628,
+      "hexes_with_records": 8
+    },
+    "D97": {
+      "collisions": 3028,
+      "serious_share": 0.19385733157199472,
+      "rollover_share": 0.062417437252311754,
+      "hexes_with_records": 20
+    },
+    "E11": {
+      "collisions": 22942,
+      "serious_share": 0.14017958329700986,
+      "rollover_share": 0.045636823293522796,
+      "hexes_with_records": 83
+    },
+    "E311": {
+      "collisions": 11816,
+      "serious_share": 0.1855111712931618,
+      "rollover_share": 0.07159783344617468,
+      "hexes_with_records": 90
+    },
+    "E44": {
+      "collisions": 10563,
+      "serious_share": 0.1906655306257692,
+      "rollover_share": 0.07781880147685316,
+      "hexes_with_records": 103
+    },
+    "E611": {
+      "collisions": 3330,
+      "serious_share": 0.1906906906906907,
+      "rollover_share": 0.11681681681681681,
+      "hexes_with_records": 98
+    },
+    "E66": {
+      "collisions": 4503,
+      "serious_share": 0.17521652231845436,
+      "rollover_share": 0.09593604263824117,
+      "hexes_with_records": 84
+    },
+    "E77": {
+      "collisions": 2049,
+      "serious_share": 0.15324548560273304,
+      "rollover_share": 0.13225963884821865,
+      "hexes_with_records": 72
+    }
+  }
+}

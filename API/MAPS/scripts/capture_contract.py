@@ -96,6 +96,13 @@ def fake_empty(olat, olon, dlat, dlon):
     return [], "captured-fake-empty"
 
 
+def fake_no_road(olat, olon, dlat, dlon):
+    # The routers answered that no road joins the points (a tap on the sea).
+    from routing import NO_ROAD
+
+    return [], NO_ROAD
+
+
 def fake_bad_geometry(olat, olon, dlat, dlon):
     return (
         [{"geometry": {"coordinates": []}, "distance": 0, "duration": 0}],
@@ -194,6 +201,7 @@ def main_capture():
         for name, fake, destination in [
             ("err_no_routes", fake_empty, (40.6910, -73.9710)),
             ("err_geometry", fake_bad_geometry, (40.6920, -73.9720)),
+            ("err_no_road", fake_no_road, (40.6930, -73.9730)),
         ]:
             app_module.get_routes = fake
             main.active_routes.clear()
@@ -205,7 +213,7 @@ def main_capture():
             )
             response = client.get(path)
             body = response.get_json()
-            if response.status_code not in (502, 504):
+            if response.status_code not in (422, 502, 504):
                 raise SystemExit(f"{name}: unexpected {response.status_code}: {body}")
             (FIXTURES / f"{name}.json").write_text(
                 json.dumps(body, indent=2, sort_keys=True) + "\n", encoding="utf-8"

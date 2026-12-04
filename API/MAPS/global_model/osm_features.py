@@ -8,15 +8,24 @@ For every H3 resolution-8 cell (about 0.74 km2) inside a bounding box:
   parking aisles and driveways are left out, so car parks do not look like a
   street grid);
 * counts of traffic signals, pedestrian crossings, bus stops, roundabouts and
-  stations, and of nightlife, food, shops, schools, fuel and parking places.
+  stations, and of nightlife, food, shops, schools, fuel and parking places;
+* speed limits and lanes, as ``km_fast`` (km of street with a limit of
+  FAST_KMH or more), ``lane_km`` (km x lanes) and ``fast_road`` (motorway or
+  trunk in the cell, the flag the app shows).
 
-Tags whose coverage varies between countries (speed limits, lanes) are left
-out on purpose: a model trained where they are mapped would read their absence
-elsewhere as a property of the road.
+Speed limits and lanes are not mapped everywhere, and a model trained where
+they are would read a missing tag as a property of the road. So an untagged
+street takes its class's typical value *in the same extract* (the
+length-weighted median of the tagged streets of that class, or FALLBACK_* if
+fewer than MIN_TAGGED_KM are tagged), in exactly the same code for the training
+cities and the served region. ``km_major*`` columns record how much of the
+major roads was really tagged, for the mapping check in train_global.py; they
+are not model inputs.
 """
 from __future__ import annotations
 
 import math
+import re
 import time
 from array import array
 from collections import defaultdict
@@ -74,7 +83,132 @@ POINT_FEATURES = [
     "fuel",
     "parking",
 ]
-FEATURES = ROAD_FEATURES + POINT_FEATURES
+#: Speed-limit and lane features (see the module docstring). Additive, so they
+#: also get a ring_ version.
+ATTRIBUTE_FEATURES = ["km_fast", "lane_km", "fast_road"]
+FEATURES = ROAD_FEATURES + POINT_FEATURES + ATTRIBUTE_FEATURES
+#: Tag coverage of major roads (motorway to secondary, ramps left out), km.
+#: Not model inputs: they feed the km-share mapping check.
+COVERAGE_COLUMNS = ["km_major", "km_major_maxspeed", "km_major_lanes"]
+MAJOR = {"motorway", "trunk", "primary", "secondary"}
+
+#: km/h from which a street counts as fast: 50 mph, the limit of urban
+#: expressways in New York and Chicago, and of most UAE trunk roads.
+FAST_KMH = 80.0
+#: A cell with this much motorway or trunk road is a fast road (as serve.py).
+FAST_ROAD_KM = 0.3
+#: Below this many tagged km of a class in an extract, the fallback is used.
+MIN_TAGGED_KM = 5.0
+FALLBACK_SPEED_KMH = {"motorway": 110.0, "trunk": 90.0, "primary": 60.0, "secondary": 50.0, "tertiary": 50.0, "local": 30.0}
+FALLBACK_LANES = {"motorway": 2.0, "trunk": 2.0, "primary": 2.0, "secondary": 2.0, "tertiary": 2.0, "local": 2.0}
+MPH = 1.609344
+#: Implicit limits written as a code instead of a number.
+SPEED_CODES = {
+    "none": 130.0,  # German motorways without a limit: the advisory 130
+    "walk": 7.0,
+    "living_street": 7.0,
+    "urban": 50.0,
+    "rural": None,  # differs by country: handled below
+    "motorway": None,
+    "nsl_single": 60 * MPH,
+    "nsl_dual": 70 * MPH,
+    "nsl_restricted": 30 * MPH,
+}
+RURAL = {"de": 100.0, "fr": 80.0, "at": 100.0}
+MOTORWAY = {"de": 130.0, "fr": 130.0, "gb": 70 * MPH, "uk": 70 * MPH}
+
+
+def parse_maxspeed(value: str | None) -> float | None:
+    """A maxspeed tag in km/h, or None when it says nothing usable.
+
+    Handles "50", "30 mph", "50;70" (the first value), "none", "walk" and
+    country codes such as "DE:urban", "DE:rural", "GB:nsl_dual", "DE:zone30".
+    """
+    if not value:
+        return None
+    text = str(value).strip().lower().split(";")[0].split("|")[0].strip()
+    country, _, code = text.rpartition(":")
+    if code in SPEED_CODES:
+        speed = SPEED_CODES[code]
+        if code == "rural":
+            speed = RURAL.get(country[:2])
+        elif code == "motorway":
+            speed = MOTORWAY.get(country[:2])
+        return speed
+    zone = re.search(r"zone:?(\d+)", text)
+    if zone:
+        return float(zone.group(1))
+    number = re.match(r"^(\d+(?:\.\d+)?)\s*(mph|km/h|kmh|kph)?$", text)
+    if not number:
+        return None
+    speed = float(number.group(1)) * (MPH if number.group(2) == "mph" else 1.0)
+    return speed if 5.0 <= speed <= 160.0 else None
+
+
+def parse_lanes(value: str | None) -> float | None:
+    """A lanes tag as a number ("3", "2;3" -> the first), or None."""
+    if not value:
+        return None
+    match = re.match(r"^\s*(\d+)", str(value))
+    if not match:
+        return None
+    lanes = float(match.group(1))
+    return lanes if 1.0 <= lanes <= 12.0 else None
+
+
+def _weighted_median(pairs: list[tuple[float, float]]) -> float:
+    """Median of values weighted by km: [(value, km), ...]."""
+    pairs = sorted(pairs)
+    half = sum(km for _, km in pairs) / 2.0
+    running = 0.0
+    for value, km in pairs:
+        running += km
+        if running >= half:
+            return value
+    return pairs[-1][0]
+
+
+def class_defaults(attrs: dict) -> dict:
+    """Typical speed and lanes per class from the tagged streets of one extract.
+
+    ``attrs`` maps (cell, class, major, speed, lanes) to km, with None for an
+    untagged value.
+    """
+    speeds: dict[str, list] = defaultdict(list)
+    lanes: dict[str, list] = defaultdict(list)
+    for (_, klass, _, speed, lane), km in attrs.items():
+        if speed is not None:
+            speeds[klass].append((speed, km))
+        if lane is not None:
+            lanes[klass].append((lane, km))
+    out = {}
+    for klass in FALLBACK_SPEED_KMH:
+        tagged_speed = sum(km for _, km in speeds[klass])
+        tagged_lanes = sum(km for _, km in lanes[klass])
+        out[klass] = {
+            "speed_kmh": _weighted_median(speeds[klass]) if tagged_speed >= MIN_TAGGED_KM else FALLBACK_SPEED_KMH[klass],
+            "lanes": _weighted_median(lanes[klass]) if tagged_lanes >= MIN_TAGGED_KM else FALLBACK_LANES[klass],
+            "tagged_km_speed": round(tagged_speed, 1),
+            "tagged_km_lanes": round(tagged_lanes, 1),
+        }
+    return out
+
+
+def attribute_columns(attrs: dict, defaults: dict) -> dict[tuple[str, str], float]:
+    """{(cell, column): value} for ATTRIBUTE_FEATURES (bar fast_road) and COVERAGE_COLUMNS."""
+    out: dict[tuple[str, str], float] = defaultdict(float)
+    for (cell, klass, major, speed, lane), km in attrs.items():
+        typical = defaults[klass]
+        if (typical["speed_kmh"] if speed is None else speed) >= FAST_KMH:
+            out[(cell, "km_fast")] += km
+        out[(cell, "lane_km")] += km * (typical["lanes"] if lane is None else lane)
+        if major:
+            out[(cell, "km_major")] += km
+            if speed is not None:
+                out[(cell, "km_major_maxspeed")] += km
+            if lane is not None:
+                out[(cell, "km_major_lanes")] += km
+    return out
 
 NIGHTLIFE = {"bar", "pub", "nightclub", "biergarten"}
 FOOD = {"restaurant", "fast_food", "cafe", "food_court"}
@@ -129,6 +263,8 @@ def extract(path: str, bbox: tuple[float, float, float, float], *, log=print) ->
         return south <= lat <= north and west <= lon <= east
 
     lengths: dict[tuple[str, str], float] = defaultdict(float)
+    #: (cell, class, major, speed or None, lanes or None) -> km, streets only.
+    attrs: dict[tuple, float] = defaultdict(float)
     points: dict[tuple[str, str], int] = defaultdict(int)
     # Street ends per node, for junctions: interior nodes count twice.
     node_ids = array("q")
@@ -198,6 +334,13 @@ def extract(path: str, bbox: tuple[float, float, float, float], *, log=print) ->
             points[(h3.latlng_to_cell(location.lat, location.lon, RESOLUTION), "roundabouts")] += 1
 
         street = highway in DRIVE_CLASS and highway != "service"
+        if street:
+            attr_key = (
+                DRIVE_CLASS[highway],
+                highway in MAJOR,
+                parse_maxspeed(tags.get("maxspeed") or tags.get("maxspeed:forward")),
+                parse_lanes(tags.get("lanes")),
+            )
         previous = None
         count = len(nodes)
         for index, node in enumerate(nodes):
@@ -221,7 +364,10 @@ def extract(path: str, bbox: tuple[float, float, float, float], *, log=print) ->
                     t = (k + 0.5) / pieces
                     mlat, mlon = plat + (lat - plat) * t, plon + (lon - plon) * t
                     if inside(mlat, mlon):
-                        lengths[(h3.latlng_to_cell(mlat, mlon, RESOLUTION), feature)] += share
+                        cell = h3.latlng_to_cell(mlat, mlon, RESOLUTION)
+                        lengths[(cell, feature)] += share
+                        if street:
+                            attrs[(cell, *attr_key)] += share
             previous = (lat, lon)
 
     log(f"    ways {seen_ways:,}, street ends {len(node_ids):,} ({time.time() - started:.0f}s)")
@@ -237,12 +383,20 @@ def extract(path: str, bbox: tuple[float, float, float, float], *, log=print) ->
             if inside(lat, lon):
                 points[(h3.latlng_to_cell(lat, lon, RESOLUTION), "junctions")] += 1
 
+    defaults = class_defaults(attrs)
+    log("    untagged streets take: " + ", ".join(
+        f"{k} {v['speed_kmh']:.0f} km/h x{v['lanes']:g}" for k, v in defaults.items()
+    ))
     rows: dict[str, dict[str, float]] = defaultdict(dict)
     for (cell, feature), value in lengths.items():
         rows[cell][feature] = value
     for (cell, feature), value in points.items():
         rows[cell][feature] = value
-    frame = pd.DataFrame.from_dict(rows, orient="index").reindex(columns=FEATURES).fillna(0.0)
+    for (cell, feature), value in attribute_columns(attrs, defaults).items():
+        rows[cell][feature] = value
+    frame = pd.DataFrame.from_dict(rows, orient="index").reindex(columns=FEATURES + COVERAGE_COLUMNS).fillna(0.0)
+    frame["fast_road"] = ((frame["km_motorway"] + frame["km_trunk"]) >= FAST_ROAD_KM).astype(float)
     frame.index.name = "cell"
+    frame.attrs["road_defaults"] = defaults
     log(f"    {len(frame):,} cells with features ({time.time() - started:.0f}s)")
     return frame

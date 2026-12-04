@@ -68,12 +68,18 @@ def _with_ring(names: list[str]) -> list[str]:
     return names + [f"ring_{name}" for name in names if name in FEATURES]
 
 
+#: Speed limit and lanes (untagged streets take their class's typical value, in
+#: training and serving alike) and the motorway/trunk flag: see osm_features.py.
+ATTRIBUTES = ["km_fast", "lane_km", "fast_road"]
+
 CANDIDATES: dict[str, list[str]] = {
     "time_only": [],
     "population": POPULATION,
     "roads": POPULATION + _with_ring(DRIVE + ["junctions"]),
     "mapped": POPULATION + _with_ring(DRIVE + ["junctions"] + MAPPED),
     "full": POPULATION + _with_ring(DRIVE + ["junctions"] + MAPPED + PLACES),
+    #: Added 2026-12-04 by retrain_road_features.py, under its own four rules.
+    "roads_speed": POPULATION + _with_ring(DRIVE + ["junctions"] + ATTRIBUTES),
 }
 BASELINE = "population"
 SPATIAL_CANDIDATES = ["roads", "mapped", "full"]
@@ -311,6 +317,36 @@ def mapping_check(cities: dict[str, CityData]) -> dict:
             "region": region_ratio,
             "share_of_least_mapped_city": region_ratio / floor if floor > 0 else None,
             "usable": bool(floor > 0 and region_ratio >= MAPPING_MIN_SHARE * floor),
+        }
+    return out
+
+
+#: Tags behind ATTRIBUTES, as (feature, coverage column) over major-road km.
+TAG_COVERAGE = {"maxspeed": "km_major_maxspeed", "lanes": "km_major_lanes"}
+
+
+def tag_coverage_check(tables: dict[str, pd.DataFrame], region: pd.DataFrame) -> dict:
+    """The mapping rule for speed limits and lanes, by road length.
+
+    ``mapping_check`` counts point features per street junction. A speed limit
+    or lane count belongs to a stretch of road, so here the measure is the share
+    of major-road km (motorway, trunk, primary, secondary; ramps left out) that
+    carries the tag. Same threshold: the region needs at least MAPPING_MIN_SHARE
+    times the least-mapped training city. Untagged streets take their class's
+    typical value either way; this checks that the value is mostly real.
+    """
+    out = {}
+    for tag, column in TAG_COVERAGE.items():
+        per_city = {
+            key: float(table[column].sum() / max(1e-9, table["km_major"].sum())) for key, table in tables.items()
+        }
+        region_share = float(region[column].sum() / max(1e-9, region["km_major"].sum()))
+        floor = min(per_city.values())
+        out[tag] = {
+            "training_cities": per_city,
+            "region": region_share,
+            "share_of_least_mapped_city": region_share / floor if floor > 0 else None,
+            "usable": bool(floor > 0 and region_share >= MAPPING_MIN_SHARE * floor),
         }
     return out
 

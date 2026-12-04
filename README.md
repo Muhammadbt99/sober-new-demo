@@ -330,7 +330,8 @@ from.
   city (signals 0.10x, crossings 0.30x, bus stops 0.04x, bars 0.04x), so a model
   would read "not mapped" as "not there". The UAE is served with **`roads`**
   (population, road length by class, junctions), whose ratios in the UAE fall inside
-  the training cities' range.
+  the training cities' range. Since December 2026 it is **`roads_speed`**: the same
+  plus speed limits and lanes (see "Speed limits, lanes and severity" below).
 
 Original gate, on the five cities (passed; the six-city rerun is below):
 
@@ -348,7 +349,7 @@ average); mean top-decile lift 3.37x (lowest 2.60x); mean rank correlation per h
 which is what the UAE gives up for robustness.
 
 **Serving.** A UAE score is the percentile of a hex-hour among the hexes Dubai Police
-record (1,552 of 33,989) at every hour of the week, the counterpart of New
+record (1,553 of 33,989) at every hour of the week, the counterpart of New
 York's all-urban reference, on the same 0-60 tiers. Ranked against every hex, most of
 them desert, every city street sat in the top 2% at every hour. Nightlife (0-40) is
 counted from the same OpenStreetMap extract, so a UAE answer never waits on a live
@@ -387,12 +388,71 @@ Data handling: duplicate ids dropped, latitude and longitude un-swapped (most ro
 before 2026), breakdowns, double parking and other non-collisions dropped, and exact
 coordinates repeated 50+ times (59,067 records) treated as placeholders. Police severity
 labels are not the same as the injury records of the other five cities. The data comes
-from data.dubai (sign-in needed): save the CSV into `global_model/raw/dubai/`, which is
-git-ignored.
+from data.dubai, dataset "Traffic Incidents" by Dubai Police
+(https://data.dubai/en/l/469979; in December 2026 the CSV downloaded without signing
+in). Save each export, under the name the portal gives it
+(`traffic_incidents_YYYY-MM-DD_...csv`), into `global_model/raw/dubai/`, which is
+git-ignored; keep the older ones. Every export is the whole feed so far, and
+`validate_dubai.load` reads the newest first, so a record the police corrected keeps
+its latest version. Licence: the Dubai Open Data Licence (download link on the dataset
+page): reuse allowed, also commercially; credit Dubai Police and link the dataset
+(clause 3.2.1); do not present the app as endorsed by Dubai Police or the Dubai
+Government (3.2.2); do not present the data in a misleading way (2.3.1).
+
+The "serious" label itself has drifted: among collisions, the share rated serious rose
+every year, 9.4% (2021), 12.2%, 15.3%, 17.1%, 17.4% (2025) and 19.7% in 2026 to 3
+December, and the rare "moderate" rating stopped being used after 2021. Part of this is
+probably rating practice, not risk (a question for Dubai Police). The model ranks
+places and hours within each year's records, so a level shift does not move its
+rankings, but year-on-year counts should not be read as a trend. April 2026 has about
+half the usual collisions in the feed, probably a gap in the data.
 
 With Dubai in the model, city streets bunched at the top of the street-grid reference
-again, so UAE percentiles are now taken among the 1,552 hexes Dubai Police record. That
-moves scores, not rankings. Other emirates are ranked on Dubai's scale.
+again, so UAE percentiles are now taken among the hexes Dubai Police record (1,552 then,
+1,553 with the December 2026 export). That moves scores, not rankings. Other emirates are
+ranked on Dubai's scale.
+
+**Speed limits, lanes and severity (December 2026).** `retrain_road_features.py` added
+three inputs, each also for the ring of neighbours: `km_fast` (km of street with a
+limit of 80 km/h or more), `lane_km` (km x lanes) and `fast_road` (0.3 km or more of
+motorway or trunk in the hex). A street without a `maxspeed` or `lanes` tag takes its
+class's typical value in the same OSM extract (the km-weighted median of the tagged
+streets of that class), in the one function that builds the training cities and the
+UAE, so the model cannot learn "untagged" as a property of a road (UAE: motorway 120
+km/h x3 lanes, trunk 100, primary and secondary 80, tertiary 60, local 40; New York:
+motorway 80 km/h, i.e. 50 mph). The mapping rule was extended for tags that belong to
+a stretch of road: by road length, the UAE has speed limits on 77% of its major-road km
+(least-mapped training city, Chicago: 33%) and lanes on 99% (least: 70%), so both pass
+the 0.5x rule. The old model stayed unless all of these passed; all did:
+
+| Rule | Served before (`roads`, global-2026.11.04-1) | **With speed and lanes** (global-2026.12.04-1) |
+|---|---|---|
+| Mapping (km share, both tags) | - | **passed**: 2.3x and 1.4x the least-mapped city |
+| A. Later years: Dubai 2024-2025, lift / rank correlation | 3.99x / 0.83 | **4.01x / 0.84** |
+| B. Dubai districts held out of training | 3.34x / 0.73 | **3.35x / 0.74** |
+| C. Six-city gate, each city held out | passed: mean lift 3.31x, lowest 2.63x, rank 0.78 | **passed**: 6 of 6, mean lift 3.39x, lowest 2.46x (Chicago), rank 0.80 |
+| D. Dubai 2026 to 3 December (9,301 serious collisions), seen by no model | 3.85x / 0.82 | **3.90x / 0.83** |
+
+The gains are small: hexes already knew their road classes. Emirates Road (E611) still
+sits low (median 34th percentile at Monday 07:00, before and after), because the score
+counts serious crashes per hex and hour and a hex on E611 has about Dubai's median
+number of them. Weighting serious crashes more than minor ones cannot lift it: the score
+already counts only serious ones, and adding minor collisions at any weight ranks E611
+lower still (43rd percentile of observed counts with serious only; 34th-41st with minor
++ 1x to 20x serious). What is different on E611 is how bad a crash is: 19.1% of its
+recorded collisions were rated serious (Dubai: 14.6%) and 11.7% were rollovers (Dubai:
+5.9%). So severity is served as a **second number beside the score, not in it**
+(`severity.py`, published by `publish_regions.py`): per numbered road, the shares of its
+Dubai collisions (2021-2025) that were serious and rollovers, pooled over its Dubai
+stretch and used for the whole road (the RAK end of E611 has no records), else the hex's
+own records shrunk towards Dubai's share. On a fast road at least 1.2x Dubai's serious
+share or 1.5x its rollover share (E611, E311, E44, E66; not Sheikh Zayed Road, E11), a
+LOW or MEDIUM answer says "Crashes are rarer here than on the busiest roads, but more
+often serious" instead of "Normal driving conditions", with the numbers as a reason,
+and on E611 that it is open to heavy trucks at all hours (exempt from the truck
+restrictions of 1 October 2026, RTA press release of 26 September 2026). The band does
+not change: only what the gate tests may move it. Route stretches now carry
+`fast_road`.
 
 Build it (needs `pip install osmium` and about 1.6 GB on D:; `raw/` and `work/` are
 git-ignored, `artifacts/` is what the API loads):
@@ -405,6 +465,7 @@ python train_global.py       # selection, mapping check, gate, final fit (~25 mi
 python publish_regions.py    # UAE serving table, percentile reference, sanity check
 python validate_dubai.py     # optional: the Dubai Police test above
 python retrain_with_dubai.py # optional: adds Dubai under the four rules, then rerun publish_regions
+python retrain_road_features.py # optional: adds speed limits and lanes under its rules, then rerun publish_regions
 ```
 
 `SOBER_GLOBAL_MODEL=0` switches it off (the UAE then gets the global estimate again).
